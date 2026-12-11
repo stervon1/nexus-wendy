@@ -1,0 +1,3 @@
+-- Applied Dec 10, 2026 as v1_insights. public.insights(p_today date) returns jsonb {daily, weekly, patterns}.
+-- SECURITY INVOKER, so RLS limits it to the caller's own rows. Granted to authenticated only.
+-- Full definition: select pg_get_functiondef('public.insights(date)'::regprocedure);

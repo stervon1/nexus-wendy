@@ -2,6 +2,7 @@
 // Ported from NEXUS for Mac (cc-ios/web/public/app.js): rankColor, heatmap, week strip, task rows, toast, theme.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { CONFIG } from "./config.js";
+const GOOGLE = !!CONFIG.google; // Google Calendar off until the OAuth client exists
 
 const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
 const GCAL = "https://www.googleapis.com/calendar/v3";
@@ -28,6 +29,21 @@ const T = {
     remindNote: "Reminders arrive in a later version; times are saved now.", calendars: "Calendars to show",
     hi: (n) => (n ? `Hi, ${n}` : "Hi"), tokenGone: "Calendar access expired. Reconnect to refresh it.",
     moods: ["Great", "Good", "Calm", "Tired", "Stressed", "Sad"],
+    insights: "Insights", dailyIns: "Daily", weeklyIns: "This week", patterns: "Patterns", plan: "Plan",
+    yRank: (r, a) => a == null ? `Yesterday was a ${r}.` : r > a ? `Yesterday was a ${r}, above your 30-day average of ${a}.` : r === a ? `Yesterday was a ${r}, right on your 30-day average.` : `Yesterday was a ${r}. Your 30-day average is ${a}.`,
+    noY: "Yesterday isn't logged yet.", streak: (n) => `${n}-day check-in streak.`,
+    taskLine: (n, o) => `${n} task${n === 1 ? "" : "s"} today${o ? `, ${o} overdue` : ""}.`,
+    agoMonth: "A month ago", agoYear: "A year ago",
+    wkAvg: (a, p) => p == null ? `Average ${a} this week.` : `Average ${a} this week, ${a > p ? "up" : a < p ? "down" : "same as"} ${a === p ? "" : "from "}${p} the week before.`,
+    goodOf: (g, n) => `${g} of ${n} logged days were good (6+).`, best: "Best day", low: "Hardest day",
+    moodWk: "Moods this week", journaled: (n) => `Journaled ${n} of 7 evenings.`,
+    tasksWk: (n, p) => `${n} task${n === 1 ? "" : "s"} done${p != null ? ` (${p} the week before)` : ""}.`,
+    bestDow: (d, a) => `${d}s tend to be your best days (average ${a}).`,
+    moodTop: (m, a) => `"${m}" days average ${a}, your highest-rated mood.`,
+    jEffect: (w, o) => `Days you journal average ${w}; days you don't, ${o}.`,
+    notYet: "Patterns show up after about 3 weeks of check-ins.", none: "Log a few days to see insights.",
+    dows: ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    calOff: "Your schedule lives here. Calendar sync comes later.",
   },
   ko: {
     today: "오늘", calendar: "캘린더", journal: "일기", days: "하루", settings: "설정",
@@ -48,6 +64,21 @@ const T = {
     remindNote: "알림은 다음 버전에서 추가돼요. 시간은 지금 저장돼요.", calendars: "표시할 캘린더",
     hi: (n) => (n ? `${n}님, 안녕하세요` : "안녕하세요"), tokenGone: "캘린더 접근이 만료됐어요. 다시 연결해 주세요.",
     moods: ["최고", "좋음", "평온", "피곤", "스트레스", "슬픔"],
+    insights: "인사이트", dailyIns: "오늘", weeklyIns: "이번 주", patterns: "패턴", plan: "계획",
+    yRank: (r, a) => a == null ? `어제는 ${r}점이었어요.` : r > a ? `어제는 ${r}점, 30일 평균 ${a}보다 높았어요.` : r === a ? `어제는 ${r}점, 30일 평균과 같아요.` : `어제는 ${r}점이었어요. 30일 평균은 ${a}예요.`,
+    noY: "어제는 아직 기록하지 않았어요.", streak: (n) => `${n}일 연속 체크인.`,
+    taskLine: (n, o) => `오늘 할 일 ${n}개${o ? `, 지난 것 ${o}개` : ""}.`,
+    agoMonth: "한 달 전", agoYear: "일 년 전",
+    wkAvg: (a, p) => p == null ? `이번 주 평균 ${a}.` : `이번 주 평균 ${a}, 지난주 ${p}${a > p ? "보다 올랐어요" : a < p ? "보다 내려갔어요" : "와 같아요"}.`,
+    goodOf: (g, n) => `기록한 ${n}일 중 ${g}일이 좋은 날 (6+).`, best: "가장 좋은 날", low: "가장 힘든 날",
+    moodWk: "이번 주 기분", journaled: (n) => `7일 중 ${n}일 일기 작성.`,
+    tasksWk: (n, p) => `할 일 ${n}개 완료${p != null ? ` (지난주 ${p}개)` : ""}.`,
+    bestDow: (d, a) => `${d}이 보통 가장 좋은 날이에요 (평균 ${a}).`,
+    moodTop: (m, a) => `"${m}"인 날 평균 ${a}, 가장 높은 기분이에요.`,
+    jEffect: (w, o) => `일기를 쓴 날 평균 ${w}, 안 쓴 날 ${o}.`,
+    notYet: "체크인 약 3주 후에 패턴이 보여요.", none: "며칠 기록하면 인사이트가 보여요.",
+    dows: ["", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"],
+    calOff: "일정은 여기에서 관리해요. 캘린더 연동은 나중에 추가돼요.",
   },
 };
 const PROMPTS = {
@@ -61,7 +92,7 @@ const PROMPTS = {
 const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
 
 // ---------- state ----------
-const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false };
+const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null };
 const lang = () => S.settings?.language || localStorage.getItem("nw.lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
 const t = (k, ...a) => { const v = T[lang()][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
 const $ = (s) => document.querySelector(s);
@@ -121,7 +152,12 @@ async function load() {
   S.days = ds.data; S.journal = js.data; S.tasks = ts.data; S.loaded = true;
   S.promptIx = parse(today()).getDate() % PROMPTS.en.length;
   applyTheme();
-  loadCalendar();
+  await loadInsights();
+  if (GOOGLE) loadCalendar(); else render();
+}
+async function loadInsights() {
+  const { data, error } = await sb.rpc("insights", { p_today: today() });
+  if (error) console.error(error); else S.ins = data;
 }
 
 // Google Calendar. The access token comes from the Google sign-in (Supabase passes it through once) and lasts about an hour.
@@ -163,7 +199,7 @@ async function saveDay(day, patch) {
   const { data, error } = await sb.from("days").upsert({ day, ...patch }, { onConflict: "user_id,day" }).select().single();
   if (error) return toast(error.message, true);
   S.days = [data, ...S.days.filter((d) => d.day !== day)].sort((a, b) => b.day.localeCompare(a.day));
-  toast(t("saved")); render();
+  toast(t("saved")); loadInsights().then(render); render();
 }
 async function addTask(title, due_date = null) {
   const { data, error } = await sb.from("tasks").insert({ title, due_date, sort_order: Date.now() / 1e6 }).select().single();
@@ -173,13 +209,13 @@ async function addTask(title, due_date = null) {
 async function patchTask(id, patch) {
   const { data, error } = await sb.from("tasks").update(patch).eq("id", id).select().single();
   if (error) return toast(error.message, true);
-  S.tasks = S.tasks.map((x) => (x.id === id ? data : x)); render();
+  S.tasks = S.tasks.map((x) => (x.id === id ? data : x)); render(); loadInsights().then(render);
 }
 async function scheduleTask(id, date, time, minutes) {
   const task = S.tasks.find((x) => x.id === id);
   const start = new Date(`${date}T${time}`), end = new Date(start.getTime() + minutes * 60000);
   let ev = null;
-  if (gtok()) {
+  if (GOOGLE && gtok()) {
     try {
       ev = await gfetch("/calendars/primary/events", { method: "POST", body: JSON.stringify({
         summary: task.title, description: task.notes || "", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() } }) });
@@ -204,16 +240,16 @@ async function saveSettings(patch) {
 }
 
 // ---------- views ----------
-const VIEWS = [["today", "☀︎"], ["calendar", "▦"], ["journal", "✎"], ["days", "◼︎"], ["settings", "⚙︎"]];
+const VIEWS = [["today", "☀︎"], ["calendar", "▦"], ["journal", "✎"], ["days", "◼︎"], ["insights", "✦"], ["settings", "⚙︎"]];
 function nav() {
-  const b = (cls) => VIEWS.map(([v, ic]) => `<button class="${S.view === v ? "on" : ""}" data-act="go" data-v="${v}"><span class="ic">${ic}</span><span>${t(v)}</span></button>`).join("");
+  const b = (cls) => VIEWS.map(([v, ic]) => `<button class="${S.view === v ? "on" : ""}" data-act="go" data-v="${v}"><span class="ic">${ic}</span><span>${t(v === "calendar" && !GOOGLE ? "plan" : v)}</span></button>`).join("");
   $("#nav").innerHTML = b(); $("#tabbar").innerHTML = b();
 }
 function render() {
   if (!S.user) return;
   if (!S.loaded) { $("#main").innerHTML = `<div class="loading">…</div>`; return; }
   nav();
-  $("#main").innerHTML = `<div class="page">${({ today: vToday, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
+  $("#main").innerHTML = `<div class="page">${({ today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
 }
 
 function rankPicker(day, sel) {
@@ -234,6 +270,7 @@ function checkinCard(day, label) {
 }
 function eventsFor(day) { return (S.events || []).filter((e) => e.day === day); }
 function eventsCard(days, title) {
+  if (!GOOGLE) return scheduleCard(days, title);
   if (S.events === null) return `<section class="card stack"><h2>${title}</h2><button class="btn ghost" data-act="google">${localStorage.getItem("nw.gtoken") ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>`;
   const blocks = days.map((d) => {
     const evs = eventsFor(d);
@@ -245,6 +282,15 @@ function eventsCard(days, title) {
         || `<div class="empty">${t("noEvents")}</div>`);
   }).join("");
   return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}</section>`;
+}
+function scheduleCard(days, title) {
+  const blocks = days.map((d) => {
+    const xs = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && iso(new Date(x.scheduled_start)) === d).sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start));
+    if (days.length > 1 && !xs.length) return "";
+    return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") +
+      (xs.map((x) => `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}${x.scheduled_end ? ` <span class="muted small">${fmtTime(x.scheduled_end)}</span>` : ""}</span></div>`).join("") || `<div class="empty">${t("noEvents")}</div>`);
+  }).join("");
+  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}${days.length > 1 ? `<div class="small muted" style="margin-top:8px">${t("calOff")}</div>` : ""}</section>`;
 }
 function taskRow(x) {
   const late = x.due_date && x.due_date < today();
@@ -271,9 +317,9 @@ function journalPrompt() {
 function vToday() {
   const y = add(today(), -1), hour = new Date().getHours();
   const hi = `<div class="head"><h1>${t("hi", S.settings.display_name)}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
-  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("events")),
+  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t(GOOGLE ? "events" : "plan")),
     tasksCard((x) => !x.due_date || x.due_date <= today() || (x.scheduled_start && iso(new Date(x.scheduled_start)) === today()), t("tasks"))].join("");
-  const right = [hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
+  const right = [S.ins?.daily?.n_all ? `<section class="card"><h2>${t("insights")} <button class="link small" data-act="go" data-v="insights" style="text-transform:none;letter-spacing:0">${t("weeklyIns")} ›</button></h2><div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
   return hi + `<div class="panes"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 function weekStrip() {
@@ -282,9 +328,48 @@ function weekStrip() {
   return `<section class="card"><h2>${t("lastWeek")} <span class="muted small" style="text-transform:none;letter-spacing:0">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span></h2>
     <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${r != null ? rankColor(r) : "var(--muted)"}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
 }
+const insLine = (txt, color) => `<div class="insl"${color ? ` style="border-color:${color}"` : ""}>${txt}</div>`;
+const moodName = (m) => t("moods")[MOOD_KEYS.indexOf(m)] ?? m;
+function dailyInsights() {
+  const D = S.ins?.daily; if (!D) return "";
+  const out = [];
+  if (D.yesterday) out.push(insLine(esc(t("yRank", D.yesterday.rank, D.n30 >= 5 ? +D.avg30 : null)), rankColor(D.yesterday.rank)));
+  else if (D.n_all) out.push(insLine(t("noY")));
+  if (D.streak >= 2) out.push(insLine(t("streak", D.streak), "var(--accent)"));
+  if (D.tasks_today || D.overdue) out.push(insLine(t("taskLine", D.tasks_today, D.overdue)));
+  for (const o of D.on_this_day || []) {
+    const lbl = o.day === add(today(), -365) || o.day.slice(5) === today().slice(5) ? t("agoYear") : t("agoMonth");
+    out.push(insLine(`<b>${lbl}</b> · <b style="color:${rankColor(o.rank)}">${o.rank}</b>${o.note ? ` ${esc(o.note)}` : ""}`, rankColor(o.rank)));
+  }
+  return out.join("") || `<div class="empty">${t("none")}</div>`;
+}
+function weeklyInsights() {
+  const W = S.ins?.weekly; if (!W || !W.n) return `<div class="empty">${t("none")}</div>`;
+  const out = [insLine(t("wkAvg", +W.avg, W.prev_n >= 3 ? +W.prev_avg : null)), insLine(t("goodOf", W.good_days, W.n), "var(--accent)")];
+  if (W.best && W.n >= 2) out.push(insLine(`<b>${t("best")}</b> · ${fmtDay(W.best.day)} · <b style="color:${rankColor(W.best.rank)}">${W.best.rank}</b>${W.best.note ? ` ${esc(W.best.note)}` : ""}`, rankColor(W.best.rank)));
+  if (W.low && W.n >= 3 && W.low.day !== W.best?.day && W.low.rank < W.best.rank) out.push(insLine(`<b>${t("low")}</b> · ${fmtDay(W.low.day)} · <b style="color:${rankColor(W.low.rank)}">${W.low.rank}</b>${W.low.note ? ` ${esc(W.low.note)}` : ""}`, rankColor(W.low.rank)));
+  if (W.moods) out.push(insLine(`<b>${t("moodWk")}</b> · ${Object.entries(W.moods).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${moodName(m)} ${n}`).join(", ")}`));
+  out.push(insLine(t("journaled", W.journal_days ?? 0)));
+  if (W.tasks_done || W.tasks_done_prev) out.push(insLine(t("tasksWk", W.tasks_done, W.tasks_done_prev || null)));
+  return out.join("");
+}
+function patternInsights() {
+  const P = S.ins?.patterns; if (!P) return "";
+  const out = [];
+  if ((P.weekday || []).length >= 4) { const b = [...P.weekday].sort((a, c) => c.avg - a.avg)[0]; out.push(insLine(t("bestDow", t("dows")[b.dow], b.avg), rankColor(Math.round(b.avg)))); }
+  if ((P.mood || []).length >= 2) out.push(insLine(t("moodTop", moodName(P.mood[0].mood), P.mood[0].avg), rankColor(Math.round(P.mood[0].avg))));
+  const j = P.journal; if (j && j.n_with >= 5 && j.n_without >= 5 && Math.abs(j.with - j.without) >= 0.3) out.push(insLine(t("jEffect", j.with, j.without)));
+  return out.join("") || `<div class="empty">${t("notYet")}</div>`;
+}
+function vInsights() {
+  return `<div class="head"><h1>${t("insights")}</h1></div><div class="panes"><div class="col">
+    <section class="card"><h2>${t("dailyIns")}</h2><div class="stack">${dailyInsights()}</div></section>
+    <section class="card"><h2>${t("patterns")}</h2><div class="stack">${patternInsights()}</div></section></div>
+    <div class="col"><section class="card"><h2>${t("weeklyIns")}</h2><div class="stack">${weeklyInsights()}</div></section>${weekStrip()}</div></div>`;
+}
 function vCalendar() {
   const ds = Array.from({ length: 8 }, (_, i) => add(today(), i));
-  return `<div class="head"><h1>${t("calendar")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
+  return `<div class="head"><h1>${t(GOOGLE ? "calendar" : "plan")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
     <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"))}</div></div>`;
 }
 function vJournal() {
@@ -322,9 +407,9 @@ function vSettings() {
     <label class="f">${t("accent")}<div class="chips">${[["pink", "●"], ["mint", "●"]].map(([v, l]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${v === "pink" ? "#D2557A" : "#0C9469"}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("reminders")}<div class="row"><span class="small">${t("checkinAt")}</span><input type="time" id="setCk" value="${(st.checkin_reminder || "").slice(0, 5)}" style="width:auto"><span class="small">${t("journalAt")}</span><input type="time" id="setJr" value="${(st.journal_reminder || "").slice(0, 5)}" style="width:auto"></div><span class="small muted" style="font-weight:400">${t("remindNote")}</span></label>
     <button class="btn" data-act="saveSettings">${t("save")}</button></section></div>
-    <div class="col"><section class="card stack"><h2>${t("calendar")}</h2>
+    <div class="col">${GOOGLE ? `<section class="card stack"><h2>${t("calendar")}</h2>
       ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
-      <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>
+      <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>` : ""}
     <section class="card stack"><div class="small muted">${esc(S.user.email)}</div><button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
 }
 
@@ -338,7 +423,7 @@ function sheetSchedule(id) {
     <label class="f">${t("date")}<input type="date" id="scDate" value="${x.due_date || today()}"></label>
     <label class="f">${t("start")}<input type="time" id="scTime" value="${String(Math.min(h + 1, 21)).padStart(2, "0")}:00"></label>
     <label class="f">${t("minutes")}<div class="chips" id="scMin">${[15, 30, 60, 90, 120].map((m) => `<button class="chip ${m === 30 ? "on" : ""}" data-act="pickMin" data-m="${m}">${m}</button>`).join("")}</div></label>
-    ${gtok() ? "" : `<div class="small muted">${t("calNote")}</div><button class="btn ghost" data-act="google">${t("connectCal")}</button>`}
+    ${!GOOGLE || gtok() ? "" : `<div class="small muted">${t("calNote")}</div><button class="btn ghost" data-act="google">${t("connectCal")}</button>`}
     <div class="row"><button class="btn" data-act="doSched" data-id="${id}">${t("schedule")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
 }
 function sheetWrite(kind, entry = null) {
@@ -354,7 +439,7 @@ function sheetWeekly() {
   const fut = Array.from({ length: 7 }, (_, i) => add(today(), i));
   const existing = S.journal.find((j) => j.kind === "weekly" && j.day >= add(today(), -3));
   openSheet(`<h3>${t("weekly")}</h3><div class="spreadbook">
-    <div class="stack"><div class="dayh">${t("lastWeek")}</div>${weekStrip()}<div class="small muted">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.length}/7 ${t("logged")}</div>
+    <div class="stack"><div class="dayh">${t("lastWeek")}</div>${weekStrip()}<div class="stack">${weeklyInsights()}</div><div class="small muted">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.length}/7 ${t("logged")}</div>
       ${notes.map(([d, n, j]) => `<div class="entry"><div class="small muted">${fmtDay(d)}</div><div class="body">${esc([n, j].filter(Boolean).join("\n"))}</div></div>`).join("")}</div>
     <div class="stack"><div class="dayh">${t("nextWeek")}</div>${S.events ? fut.map((d) => eventsFor(d).length ? `<div class="small"><b>${fmtDay(d)}</b> ${eventsFor(d).map((e) => esc(e.title)).join(", ")}</div>` : "").join("") : ""}
       <textarea id="jBody" rows="8" placeholder="${t("weeklyPh")}">${esc(existing?.body)}</textarea>
@@ -391,6 +476,7 @@ document.addEventListener("click", async (e) => {
     toast(t("saved")); if (cals.length) loadCalendar();
   }
   else if (act === "signout") { await sb.auth.signOut(); localStorage.removeItem("nw.gtoken"); location.reload(); }
+  else if (act === "authLang") { localStorage.setItem("nw.lang", d.v); applyTheme(); authScreen(); }
   else if (act === "magic") {
     const email = $("#authEmail").value.trim(); if (!email) return;
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
@@ -408,8 +494,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme
 function authScreen() {
   $("#nav").innerHTML = $("#tabbar").innerHTML = "";
   $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
-    <button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>
-    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email"><button class="btn ghost wide" data-act="magic">${t("email")}</button></div>`;
+    ${GOOGLE ? `<button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>` : ""}
+    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email"><button class="btn wide" data-act="magic">${t("email")}</button>
+    <div class="row" style="justify-content:center">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${lang() === v ? "on" : ""}" data-act="authLang" data-v="${v}">${l}</button>`).join("")}</div></div>`;
 }
 sb.auth.onAuthStateChange((ev, session) => {
   if (session?.provider_token) localStorage.setItem("nw.gtoken", JSON.stringify({ tok: session.provider_token, exp: Date.now() + 55 * 60000 }));
