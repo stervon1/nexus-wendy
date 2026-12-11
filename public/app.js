@@ -2,6 +2,7 @@
 // Ported from NEXUS for Mac (cc-ios/web/public/app.js): rankColor, heatmap, week strip, task rows, toast, theme.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { CONFIG } from "./config.js";
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname); // test login only shows here
 const GOOGLE = !!CONFIG.google; // Google Calendar off until the OAuth client exists
 
 const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
@@ -476,6 +477,10 @@ document.addEventListener("click", async (e) => {
     toast(t("saved")); if (cals.length) loadCalendar();
   }
   else if (act === "signout") { await sb.auth.signOut(); localStorage.removeItem("nw.gtoken"); location.reload(); }
+  else if (act === "devLogin") {
+    try { const { DEV } = await import("./dev-login.js"); const { error } = await sb.auth.signInWithPassword(DEV); if (error) toast(error.message, true); }
+    catch { toast("public/dev-login.js missing", true); }
+  }
   else if (act === "authLang") { localStorage.setItem("nw.lang", d.v); applyTheme(); authScreen(); }
   else if (act === "magic") {
     const email = $("#authEmail").value.trim(); if (!email) return;
@@ -496,6 +501,7 @@ function authScreen() {
   $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
     ${GOOGLE ? `<button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>` : ""}
     <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email"><button class="btn wide" data-act="magic">${t("email")}</button>
+    ${LOCAL ? `<div class="or">localhost</div><button class="btn ghost wide" data-act="devLogin">Test login (seeded test user)</button>` : ""}
     <div class="row" style="justify-content:center">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${lang() === v ? "on" : ""}" data-act="authLang" data-v="${v}">${l}</button>`).join("")}</div></div>`;
 }
 sb.auth.onAuthStateChange((ev, session) => {
