@@ -1,0 +1,421 @@
+// NEXUS for Wendy. A small NEXUS: day tracking, Google Calendar, retrospection journal, scheduling.
+// Ported from NEXUS for Mac (cc-ios/web/public/app.js): rankColor, heatmap, week strip, task rows, toast, theme.
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { CONFIG } from "./config.js";
+
+const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+const GCAL = "https://www.googleapis.com/calendar/v3";
+const GSCOPES = "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events";
+
+// ---------- i18n ----------
+const T = {
+  en: {
+    today: "Today", calendar: "Calendar", journal: "Journal", days: "Days", settings: "Settings",
+    signin: "Sign in", google: "Continue with Google", email: "Email me a sign-in link", emailPh: "you@email.com",
+    linkSent: "Check your email for the link.", or: "or",
+    checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
+    save: "Save", saved: "Saved", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
+    events: "Events", noEvents: "Nothing on the calendar.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
+    calNote: "Samsung Calendar and Apple Calendar both show your Google calendars, so this covers all three.",
+    tasks: "Tasks", noTasks: "No tasks. Nice.", addTask: "Add a task", add: "Add", overdue: "Overdue", due: "Due",
+    schedule: "Schedule", scheduled: "On your calendar", date: "Date", start: "Start", minutes: "Minutes", unscheduled: "To schedule",
+    evening: "Evening reflection", write: "Write", entries: "Entries", noEntries: "No entries yet.", newPrompt: "Another question",
+    weekly: "Weekly review", lastWeek: "Last 7 days", nextWeek: "Next 7 days", avg: "Average", logged: "logged",
+    weeklyPh: "What went well, what was hard, what to carry into next week", oneThing: "One thing for next week",
+    year: "Year", recent: "Recent days", notRanked: "not ranked", goodDays: "good days (6+)",
+    language: "Language", theme: "Theme", auto: "Auto", light: "Paper", dark: "Midnight", accent: "Accent",
+    name: "Your name", signout: "Sign out", reminders: "Reminder times", checkinAt: "Check-in", journalAt: "Journal",
+    remindNote: "Reminders arrive in a later version; times are saved now.", calendars: "Calendars to show",
+    hi: (n) => (n ? `Hi, ${n}` : "Hi"), tokenGone: "Calendar access expired. Reconnect to refresh it.",
+    moods: ["Great", "Good", "Calm", "Tired", "Stressed", "Sad"],
+  },
+  ko: {
+    today: "오늘", calendar: "캘린더", journal: "일기", days: "하루", settings: "설정",
+    signin: "로그인", google: "Google로 계속하기", email: "이메일로 로그인 링크 받기", emailPh: "you@email.com",
+    linkSent: "이메일에서 링크를 확인하세요.", or: "또는",
+    checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
+    save: "저장", saved: "저장됨", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
+    events: "일정", noEvents: "일정이 없어요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
+    calNote: "삼성 캘린더와 Apple 캘린더 모두 Google 캘린더를 보여줘서, 이것 하나로 세 곳이 다 연결돼요.",
+    tasks: "할 일", noTasks: "할 일이 없어요.", addTask: "할 일 추가", add: "추가", overdue: "지남", due: "마감",
+    schedule: "일정 잡기", scheduled: "캘린더에 추가됨", date: "날짜", start: "시작", minutes: "분", unscheduled: "일정 잡을 것",
+    evening: "저녁 회고", write: "쓰기", entries: "기록", noEntries: "아직 기록이 없어요.", newPrompt: "다른 질문",
+    weekly: "주간 회고", lastWeek: "지난 7일", nextWeek: "다음 7일", avg: "평균", logged: "기록",
+    weeklyPh: "잘된 것, 힘들었던 것, 다음 주에 가져갈 것", oneThing: "다음 주 한 가지",
+    year: "올해", recent: "최근", notRanked: "기록 없음", goodDays: "좋은 날 (6+)",
+    language: "언어", theme: "테마", auto: "자동", light: "페이퍼", dark: "미드나잇", accent: "강조색",
+    name: "이름", signout: "로그아웃", reminders: "알림 시간", checkinAt: "체크인", journalAt: "일기",
+    remindNote: "알림은 다음 버전에서 추가돼요. 시간은 지금 저장돼요.", calendars: "표시할 캘린더",
+    hi: (n) => (n ? `${n}님, 안녕하세요` : "안녕하세요"), tokenGone: "캘린더 접근이 만료됐어요. 다시 연결해 주세요.",
+    moods: ["최고", "좋음", "평온", "피곤", "스트레스", "슬픔"],
+  },
+};
+const PROMPTS = {
+  en: ["What made today feel like today?", "What are you grateful for right now?", "What drained you, and what refilled you?",
+    "What did you learn about yourself today?", "What would you do differently?", "Who made your day better?",
+    "What are you looking forward to tomorrow?", "What small win deserves credit?", "What is still on your mind?"],
+  ko: ["오늘을 오늘답게 만든 건 뭐였어요?", "지금 감사한 건 뭐예요?", "무엇이 지치게 했고, 무엇이 힘이 됐어요?",
+    "오늘 나에 대해 새로 안 건?", "다시 한다면 다르게 하고 싶은 건?", "누가 하루를 더 좋게 만들어 줬어요?",
+    "내일 기대되는 건 뭐예요?", "칭찬받아야 할 작은 성공은?", "아직 마음에 남아 있는 건?"],
+};
+const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
+
+// ---------- state ----------
+const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false };
+const lang = () => S.settings?.language || localStorage.getItem("nw.lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
+const t = (k, ...a) => { const v = T[lang()][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// ---------- dates (local, YYYY-MM-DD) ----------
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => iso(new Date());
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const loc = () => (lang() === "ko" ? "ko-KR" : "en-US");
+const fmtDay = (s, o = { weekday: "short", month: "short", day: "numeric" }) => parse(s).toLocaleDateString(loc(), o);
+const fmtTime = (d) => new Date(d).toLocaleTimeString(loc(), { hour: "numeric", minute: "2-digit" });
+const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+
+// ---------- NEXUS ports ----------
+function rankColor(r) {
+  if (r == null) return "var(--faint)";
+  if (r <= 3) return "var(--move)";
+  if (r === 4) return "var(--amber)";
+  if (r === 5) return "color-mix(in srgb, var(--blue) 45%, var(--faint))";
+  if (r === 6) return "var(--blue)";
+  if (r === 7) return "color-mix(in srgb, var(--accent) 70%, var(--blue))";
+  if (r === 8) return "var(--accent)";
+  return "var(--gold)";
+}
+const dayRow = (d) => S.days.find((x) => x.day === d);
+const rankOn = (d) => dayRow(d)?.rank ?? null;
+let toastTimer;
+function toast(msg, err = false) {
+  const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2600);
+}
+function applyTheme() {
+  let th = localStorage.getItem("nw.theme") || "auto";
+  if (th === "auto") th = matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "paper";
+  document.documentElement.dataset.theme = th;
+  document.documentElement.dataset.accent = localStorage.getItem("nw.accent") || "pink";
+  document.documentElement.lang = lang();
+}
+
+// ---------- data ----------
+async function load() {
+  const since = add(today(), -400);
+  const [st, ds, js, ts] = await Promise.all([
+    sb.from("settings").select("*").maybeSingle(),
+    sb.from("days").select("*").gte("day", since).order("day", { ascending: false }),
+    sb.from("journal_entries").select("*").order("day", { ascending: false }).order("created_at", { ascending: false }).limit(200),
+    sb.from("tasks").select("*").neq("status", "dropped").order("sort_order").order("created_at"),
+  ]);
+  for (const r of [st, ds, js, ts]) if (r.error) throw r.error;
+  S.settings = st.data;
+  if (!S.settings) {
+    const { data, error } = await sb.from("settings").insert({ language: lang(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }).select().single();
+    if (error) throw error; S.settings = data;
+  }
+  S.days = ds.data; S.journal = js.data; S.tasks = ts.data; S.loaded = true;
+  S.promptIx = parse(today()).getDate() % PROMPTS.en.length;
+  applyTheme();
+  loadCalendar();
+}
+
+// Google Calendar. The access token comes from the Google sign-in (Supabase passes it through once) and lasts about an hour.
+// A server-side refresh (edge function + private.google_tokens) replaces this in v1.1.
+const gtok = () => { try { const g = JSON.parse(localStorage.getItem("nw.gtoken")); return g && g.exp > Date.now() ? g.tok : null; } catch { return null; } };
+async function gfetch(path, opts = {}) {
+  const tok = gtok(); if (!tok) throw Object.assign(new Error("no token"), { gone: true });
+  const r = await fetch(GCAL + path, { ...opts, headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json", ...(opts.headers || {}) } });
+  if (r.status === 401) { localStorage.removeItem("nw.gtoken"); throw Object.assign(new Error("expired"), { gone: true }); }
+  if (!r.ok) throw new Error(`Google ${r.status}`);
+  return r.status === 204 ? null : r.json();
+}
+async function loadCalendar() {
+  if (!gtok()) { S.events = null; render(); return; }
+  try {
+    const list = await gfetch("/users/me/calendarList");
+    S.cals = list.items.map((c) => ({ id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, primary: !!c.primary, selected: !!c.selected }));
+    const chosen = S.settings.calendars?.length ? S.settings.calendars : S.cals.filter((c) => c.primary || c.selected).map((c) => c.id);
+    const tmin = parse(today()).toISOString(), tmax = parse(add(today(), 8)).toISOString();
+    const all = await Promise.all(S.cals.filter((c) => chosen.includes(c.id)).map(async (c) => {
+      const q = new URLSearchParams({ timeMin: tmin, timeMax: tmax, singleEvents: "true", orderBy: "startTime", maxResults: "100" });
+      const r = await gfetch(`/calendars/${encodeURIComponent(c.id)}/events?${q}`);
+      return r.items.filter((e) => e.status !== "cancelled").map((e) => ({
+        id: e.id, cal: c.id, color: e.colorId ? null : c.color, title: e.summary || "(no title)",
+        allDay: !!e.start.date, start: e.start.dateTime || e.start.date, end: e.end.dateTime || e.end.date,
+        day: e.start.date || iso(new Date(e.start.dateTime)),
+      }));
+    }));
+    S.events = all.flat().sort((a, b) => a.start.localeCompare(b.start));
+  } catch (e) { S.events = null; if (e.gone) toast(t("tokenGone"), true); else console.error(e); }
+  render();
+}
+function connectGoogle() {
+  sb.auth.signInWithOAuth({ provider: "google", options: { scopes: GSCOPES, redirectTo: location.origin + location.pathname,
+    queryParams: { access_type: "offline", prompt: "consent" } } });
+}
+
+async function saveDay(day, patch) {
+  const { data, error } = await sb.from("days").upsert({ day, ...patch }, { onConflict: "user_id,day" }).select().single();
+  if (error) return toast(error.message, true);
+  S.days = [data, ...S.days.filter((d) => d.day !== day)].sort((a, b) => b.day.localeCompare(a.day));
+  toast(t("saved")); render();
+}
+async function addTask(title, due_date = null) {
+  const { data, error } = await sb.from("tasks").insert({ title, due_date, sort_order: Date.now() / 1e6 }).select().single();
+  if (error) return toast(error.message, true);
+  S.tasks.push(data); render();
+}
+async function patchTask(id, patch) {
+  const { data, error } = await sb.from("tasks").update(patch).eq("id", id).select().single();
+  if (error) return toast(error.message, true);
+  S.tasks = S.tasks.map((x) => (x.id === id ? data : x)); render();
+}
+async function scheduleTask(id, date, time, minutes) {
+  const task = S.tasks.find((x) => x.id === id);
+  const start = new Date(`${date}T${time}`), end = new Date(start.getTime() + minutes * 60000);
+  let ev = null;
+  if (gtok()) {
+    try {
+      ev = await gfetch("/calendars/primary/events", { method: "POST", body: JSON.stringify({
+        summary: task.title, description: task.notes || "", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() } }) });
+    } catch (e) { toast(e.gone ? t("tokenGone") : e.message, true); }
+  }
+  await patchTask(id, { scheduled_start: start.toISOString(), scheduled_end: end.toISOString(), due_date: date,
+    gcal_calendar_id: ev ? "primary" : null, gcal_event_id: ev?.id ?? null });
+  closeSheet(); toast(t("scheduled")); if (ev) loadCalendar();
+}
+async function saveJournal(row) {
+  const q = row.id ? sb.from("journal_entries").update({ body: row.body, prompt: row.prompt }).eq("id", row.id)
+    : sb.from("journal_entries").insert({ day: row.day, kind: row.kind, prompt: row.prompt, body: row.body });
+  const { data, error } = await q.select().single();
+  if (error) return toast(error.message, true);
+  S.journal = [data, ...S.journal.filter((j) => j.id !== data.id)].sort((a, b) => b.day.localeCompare(a.day) || b.created_at.localeCompare(a.created_at));
+  closeSheet(); toast(t("saved")); render();
+}
+async function saveSettings(patch) {
+  const { data, error } = await sb.from("settings").update(patch).eq("user_id", S.user.id).select().single();
+  if (error) return toast(error.message, true);
+  S.settings = data; localStorage.setItem("nw.lang", data.language); applyTheme(); render();
+}
+
+// ---------- views ----------
+const VIEWS = [["today", "☀︎"], ["calendar", "▦"], ["journal", "✎"], ["days", "◼︎"], ["settings", "⚙︎"]];
+function nav() {
+  const b = (cls) => VIEWS.map(([v, ic]) => `<button class="${S.view === v ? "on" : ""}" data-act="go" data-v="${v}"><span class="ic">${ic}</span><span>${t(v)}</span></button>`).join("");
+  $("#nav").innerHTML = b(); $("#tabbar").innerHTML = b();
+}
+function render() {
+  if (!S.user) return;
+  if (!S.loaded) { $("#main").innerHTML = `<div class="loading">…</div>`; return; }
+  nav();
+  $("#main").innerHTML = `<div class="page">${({ today: vToday, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
+}
+
+function rankPicker(day, sel) {
+  return `<div class="ranks">${Array.from({ length: 10 }, (_, i) => i + 1).map((r) =>
+    `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}">${r}</button>`).join("")}</div>`;
+}
+function moodChips(day, sel) {
+  return `<div class="chips">${MOOD_KEYS.map((m, i) => `<button class="chip ${sel === m ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${m}">${t("moods")[i]}</button>`).join("")}</div>`;
+}
+function checkinCard(day, label) {
+  const row = dayRow(day);
+  return `<section class="card stack"><h2>${t("checkin")} <span class="muted small" style="text-transform:none;letter-spacing:0">${fmtDay(day)}</span></h2>
+    <div class="prompt">${t("howWas", label)}</div>
+    ${rankPicker(day, row?.rank)}
+    <label class="f">${t("mood")}${moodChips(day, row?.mood)}</label>
+    <div class="addrow"><input type="text" id="note-${day}" placeholder="${t("notePh")}" value="${esc(row?.note)}"><button class="btn" data-act="note" data-day="${day}">${t("save")}</button></div>
+  </section>`;
+}
+function eventsFor(day) { return (S.events || []).filter((e) => e.day === day); }
+function eventsCard(days, title) {
+  if (S.events === null) return `<section class="card stack"><h2>${title}</h2><button class="btn ghost" data-act="google">${localStorage.getItem("nw.gtoken") ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>`;
+  const blocks = days.map((d) => {
+    const evs = eventsFor(d);
+    const sched = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && !x.gcal_event_id && iso(new Date(x.scheduled_start)) === d);
+    if (days.length > 1 && !evs.length && !sched.length) return "";
+    return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") +
+      ([...evs.map((e) => `<div class="ev"><span class="t">${e.allDay ? "·" : fmtTime(e.start)}</span><span class="bar" style="background:${e.color || "var(--blue)"}"></span><span class="title">${esc(e.title)}</span></div>`),
+        ...sched.map((x) => `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}</span></div>`)].join("")
+        || `<div class="empty">${t("noEvents")}</div>`);
+  }).join("");
+  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}</section>`;
+}
+function taskRow(x) {
+  const late = x.due_date && x.due_date < today();
+  const when = x.scheduled_start ? `${fmtDay(iso(new Date(x.scheduled_start)), { month: "short", day: "numeric" })} ${fmtTime(x.scheduled_start)}`
+    : x.due_date ? `${late ? t("overdue") : t("due")} ${fmtDay(x.due_date, { month: "short", day: "numeric" })}` : "";
+  return `<div class="item ${x.status === "done" ? "done" : ""}"><button class="check" data-act="toggle" data-id="${x.id}" aria-label="done"></button>
+    <div><div class="title">${esc(x.title)}</div>${when ? `<div class="meta" style="${late && !x.scheduled_start ? "color:var(--move)" : ""}">${when}</div>` : ""}</div>
+    ${x.status === "open" && !x.scheduled_start ? `<button class="btn ghost small" data-act="sched" data-id="${x.id}">${t("schedule")}</button>` : "<span></span>"}</div>`;
+}
+function tasksCard(filter, title) {
+  const doneToday = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === today());
+  const open = S.tasks.filter((x) => x.status === "open" && filter(x));
+  return `<section class="card"><h2>${title}</h2><div class="list">${[...open, ...doneToday].map(taskRow).join("") || `<div class="empty">${t("noTasks")}</div>`}</div>
+    <div class="addrow"><input type="text" id="newTask" placeholder="${t("addTask")}"><button class="btn" data-act="addTask">${t("add")}</button></div></section>`;
+}
+function journalPrompt() {
+  const p = PROMPTS[lang()][S.promptIx % PROMPTS.en.length];
+  const done = S.journal.find((j) => j.day === today() && j.kind === "evening");
+  return `<section class="card stack"><h2>${t("evening")}${done ? ` <span class="small" style="color:var(--accent);text-transform:none">${t("saved")}</span>` : ""}</h2>
+    <div class="prompt">${esc(done?.prompt || p)}</div>
+    ${done ? `<div class="entry"><div class="body">${esc(done.body)}</div></div><button class="btn ghost small" data-act="openEntry" data-id="${done.id}">${t("edit")}</button>`
+      : `<div class="row"><button class="btn" data-act="write" data-kind="evening">${t("write")}</button><button class="link" data-act="nextPrompt">${t("newPrompt")}</button></div>`}</section>`;
+}
+function vToday() {
+  const y = add(today(), -1), hour = new Date().getHours();
+  const hi = `<div class="head"><h1>${t("hi", S.settings.display_name)}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
+  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("events")),
+    tasksCard((x) => !x.due_date || x.due_date <= today() || (x.scheduled_start && iso(new Date(x.scheduled_start)) === today()), t("tasks"))].join("");
+  const right = [hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
+  return hi + `<div class="panes"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+}
+function weekStrip() {
+  const ds = Array.from({ length: 7 }, (_, i) => add(today(), i - 7));
+  const rs = ds.map(rankOn).filter((r) => r != null);
+  return `<section class="card"><h2>${t("lastWeek")} <span class="muted small" style="text-transform:none;letter-spacing:0">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span></h2>
+    <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${r != null ? rankColor(r) : "var(--muted)"}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
+}
+function vCalendar() {
+  const ds = Array.from({ length: 8 }, (_, i) => add(today(), i));
+  return `<div class="head"><h1>${t("calendar")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
+    <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"))}</div></div>`;
+}
+function vJournal() {
+  const ents = S.journal.filter((j) => j.kind !== "weekly");
+  return `<div class="head spread"><h1>${t("journal")}</h1><button class="btn ghost" data-act="weekly">${t("weekly")}</button></div>
+    <div class="panes"><div class="col">${journalPrompt()}</div>
+    <div class="col"><section class="card"><h2>${t("entries")}</h2>${S.journal.map((j) => `<div class="entry" data-act="openEntry" data-id="${j.id}" style="cursor:pointer">
+      <div class="spread small muted"><span>${fmtDay(j.day)}${j.kind === "weekly" ? ` · ${t("weekly")}` : ""}</span><b style="color:${rankColor(rankOn(j.day))}">${rankOn(j.day) ?? ""}</b></div>
+      ${j.prompt ? `<div class="small" style="font-weight:600">${esc(j.prompt)}</div>` : ""}<div class="body">${esc(j.body.length > 280 ? j.body.slice(0, 280) + "…" : j.body)}</div></div>`).join("") || `<div class="empty">${t("noEntries")}</div>`}</section></div></div>`;
+}
+function heatmap(year) {
+  const start = `${year}-01-01`, lead = parse(start).getDay(); let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<i style="visibility:hidden"></i>`;
+  for (let d = start; d.startsWith(String(year)); d = add(d, 1)) {
+    const r = rankOn(d); cells += `<i data-act="day" data-day="${d}" style="background:${d > today() ? "transparent" : rankColor(r)}" title="${fmtDay(d)}: ${r ?? t("notRanked")}"></i>`;
+  }
+  return `<div class="heat">${cells}</div>`;
+}
+function vDays() {
+  const yr = new Date().getFullYear(), rs = S.days.filter((d) => d.day.startsWith(String(yr)) && d.rank != null).map((d) => d.rank);
+  return `<div class="head"><h1>${t("days")}</h1></div><div class="panes"><div class="col">
+    <section class="card"><h2>${t("year")} ${yr}</h2>${heatmap(yr)}<div class="spread small muted" style="margin-top:8px"><span>${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.filter((r) => r >= 6).length} ${t("goodDays")}</span>
+    <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 10</span></div></section>
+    ${checkinCard(today(), lang() === "ko" ? "오늘" : "today")}</div>
+    <div class="col"><section class="card"><h2>${t("recent")}</h2><div class="list">${S.days.slice(0, 30).map((d) => `<div class="item" style="grid-template-columns:96px 1fr auto;cursor:pointer" data-act="day" data-day="${d.day}">
+      <span class="muted small">${fmtDay(d.day)}</span><span>${esc(d.note || "")}${d.mood ? ` <span class="muted small">· ${t("moods")[MOOD_KEYS.indexOf(d.mood)] ?? ""}</span>` : ""}</span><b style="color:${rankColor(d.rank)}">${d.rank ?? ""}</b></div>`).join("") || `<div class="empty">${t("notRanked")}</div>`}</div></section></div></div>`;
+}
+function vSettings() {
+  const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "pink";
+  const chosen = st.calendars?.length ? st.calendars : S.cals.filter((c) => c.primary || c.selected).map((c) => c.id);
+  return `<div class="head"><h1>${t("settings")}</h1></div><div class="panes"><div class="col"><section class="card stack">
+    <label class="f">${t("name")}<input type="text" id="setName" value="${esc(st.display_name)}" placeholder="Wendy"></label>
+    <label class="f">${t("language")}<div class="chips">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${st.language === v ? "on" : ""}" data-act="lang" data-v="${v}">${l}</button>`).join("")}</div></label>
+    <label class="f">${t("theme")}<div class="chips">${[["auto", t("auto")], ["paper", t("light")], ["midnight", t("dark")]].map(([v, l]) => `<button class="chip ${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></label>
+    <label class="f">${t("accent")}<div class="chips">${[["pink", "●"], ["mint", "●"]].map(([v, l]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${v === "pink" ? "#D2557A" : "#0C9469"}">${l}</button>`).join("")}</div></label>
+    <label class="f">${t("reminders")}<div class="row"><span class="small">${t("checkinAt")}</span><input type="time" id="setCk" value="${(st.checkin_reminder || "").slice(0, 5)}" style="width:auto"><span class="small">${t("journalAt")}</span><input type="time" id="setJr" value="${(st.journal_reminder || "").slice(0, 5)}" style="width:auto"></div><span class="small muted" style="font-weight:400">${t("remindNote")}</span></label>
+    <button class="btn" data-act="saveSettings">${t("save")}</button></section></div>
+    <div class="col"><section class="card stack"><h2>${t("calendar")}</h2>
+      ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
+      <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>
+    <section class="card stack"><div class="small muted">${esc(S.user.email)}</div><button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+}
+
+// ---------- sheets ----------
+function openSheet(html) { $("#sheet").innerHTML = html; $("#sheet").hidden = false; $("#sheetBack").hidden = false; }
+function closeSheet() { $("#sheet").hidden = true; $("#sheetBack").hidden = true; }
+function sheetDay(d) { openSheet(`${checkinCard(d, fmtDay(d, { month: "long", day: "numeric" }))}<button class="btn ghost" data-act="close">${t("cancel")}</button>`); }
+function sheetSchedule(id) {
+  const x = S.tasks.find((k) => k.id === id), h = new Date().getHours();
+  openSheet(`<h3>${t("schedule")}: ${esc(x.title)}</h3>
+    <label class="f">${t("date")}<input type="date" id="scDate" value="${x.due_date || today()}"></label>
+    <label class="f">${t("start")}<input type="time" id="scTime" value="${String(Math.min(h + 1, 21)).padStart(2, "0")}:00"></label>
+    <label class="f">${t("minutes")}<div class="chips" id="scMin">${[15, 30, 60, 90, 120].map((m) => `<button class="chip ${m === 30 ? "on" : ""}" data-act="pickMin" data-m="${m}">${m}</button>`).join("")}</div></label>
+    ${gtok() ? "" : `<div class="small muted">${t("calNote")}</div><button class="btn ghost" data-act="google">${t("connectCal")}</button>`}
+    <div class="row"><button class="btn" data-act="doSched" data-id="${id}">${t("schedule")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+}
+function sheetWrite(kind, entry = null) {
+  const prompt = entry?.prompt ?? (kind === "evening" ? PROMPTS[lang()][S.promptIx % PROMPTS.en.length] : kind === "weekly" ? t("weekly") : "");
+  openSheet(`<h3>${esc(prompt || t("journal"))}</h3><div class="small muted">${fmtDay(entry?.day || today(), { weekday: "long", month: "long", day: "numeric" })}</div>
+    <textarea id="jBody" rows="10" placeholder="${kind === "weekly" ? t("weeklyPh") : ""}">${esc(entry?.body)}</textarea>
+    <div class="row"><button class="btn" data-act="saveEntry" data-kind="${kind}" data-id="${entry?.id ?? ""}" data-prompt="${esc(prompt)}">${t("save")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+  setTimeout(() => $("#jBody")?.focus(), 50);
+}
+function sheetWeekly() {
+  const past = Array.from({ length: 7 }, (_, i) => add(today(), i - 7)), rs = past.map(rankOn).filter((r) => r != null);
+  const notes = past.map((d) => [d, dayRow(d)?.note, S.journal.find((j) => j.day === d && j.kind === "evening")?.body]).filter(([, n, j]) => n || j);
+  const fut = Array.from({ length: 7 }, (_, i) => add(today(), i));
+  const existing = S.journal.find((j) => j.kind === "weekly" && j.day >= add(today(), -3));
+  openSheet(`<h3>${t("weekly")}</h3><div class="spreadbook">
+    <div class="stack"><div class="dayh">${t("lastWeek")}</div>${weekStrip()}<div class="small muted">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.length}/7 ${t("logged")}</div>
+      ${notes.map(([d, n, j]) => `<div class="entry"><div class="small muted">${fmtDay(d)}</div><div class="body">${esc([n, j].filter(Boolean).join("\n"))}</div></div>`).join("")}</div>
+    <div class="stack"><div class="dayh">${t("nextWeek")}</div>${S.events ? fut.map((d) => eventsFor(d).length ? `<div class="small"><b>${fmtDay(d)}</b> ${eventsFor(d).map((e) => esc(e.title)).join(", ")}</div>` : "").join("") : ""}
+      <textarea id="jBody" rows="8" placeholder="${t("weeklyPh")}">${esc(existing?.body)}</textarea>
+      <div class="row"><button class="btn" data-act="saveEntry" data-kind="weekly" data-id="${existing?.id ?? ""}" data-prompt="${t("weekly")}">${t("save")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div></div></div>`);
+}
+
+// ---------- events ----------
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const d = el.dataset, act = d.act;
+  if (act === "go") { S.view = d.v; render(); $("#main").scrollTo?.(0, 0); window.scrollTo(0, 0); }
+  else if (act === "rank") { await saveDay(d.day, { rank: +d.r, note: $(`#note-${d.day}`)?.value || dayRow(d.day)?.note || null }); if (!$("#sheet").hidden) sheetDay(d.day); }
+  else if (act === "mood") { await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
+  else if (act === "note") { await saveDay(d.day, { note: $(`#note-${d.day}`).value.trim() || null }); if (!$("#sheet").hidden) closeSheet(); }
+  else if (act === "day") sheetDay(d.day);
+  else if (act === "addTask") { const v = $("#newTask").value.trim(); if (v) addTask(v); }
+  else if (act === "toggle") { const x = S.tasks.find((k) => k.id === d.id); patchTask(d.id, x.status === "done" ? { status: "open", done_at: null } : { status: "done", done_at: new Date().toISOString() }); }
+  else if (act === "sched") sheetSchedule(d.id);
+  else if (act === "pickMin") { document.querySelectorAll("#scMin .chip").forEach((c) => c.classList.toggle("on", c === el)); }
+  else if (act === "doSched") scheduleTask(d.id, $("#scDate").value, $("#scTime").value, +($("#scMin .chip.on")?.dataset.m || 30));
+  else if (act === "write") sheetWrite(d.kind);
+  else if (act === "nextPrompt") { S.promptIx++; render(); }
+  else if (act === "openEntry") { const j = S.journal.find((k) => k.id === d.id); j.kind === "weekly" ? sheetWeekly() : sheetWrite(j.kind, j); }
+  else if (act === "saveEntry") { const body = $("#jBody").value.trim(); if (body) saveJournal({ id: d.id || null, kind: d.kind, prompt: d.prompt, body, day: S.journal.find((j) => j.id === d.id)?.day || today() }); }
+  else if (act === "weekly") sheetWeekly();
+  else if (act === "close") closeSheet();
+  else if (act === "google") connectGoogle();
+  else if (act === "lang") { localStorage.setItem("nw.lang", d.v); saveSettings({ language: d.v }); }
+  else if (act === "theme") { localStorage.setItem("nw.theme", d.v); applyTheme(); render(); }
+  else if (act === "accent") { localStorage.setItem("nw.accent", d.v); applyTheme(); render(); }
+  else if (act === "saveSettings") {
+    const cals = [...document.querySelectorAll("[data-cal]")].filter((c) => c.checked).map((c) => c.dataset.cal);
+    await saveSettings({ display_name: $("#setName").value.trim() || null, checkin_reminder: $("#setCk").value || null, journal_reminder: $("#setJr").value || null, ...(cals.length ? { calendars: cals } : {}) });
+    toast(t("saved")); if (cals.length) loadCalendar();
+  }
+  else if (act === "signout") { await sb.auth.signOut(); localStorage.removeItem("nw.gtoken"); location.reload(); }
+  else if (act === "magic") {
+    const email = $("#authEmail").value.trim(); if (!email) return;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    toast(error ? error.message : t("linkSent"), !!error);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.id === "newTask") $("[data-act=addTask]").click();
+  if (e.key === "Escape") closeSheet();
+});
+$("#sheetBack").addEventListener("click", closeSheet);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+// ---------- boot ----------
+function authScreen() {
+  $("#nav").innerHTML = $("#tabbar").innerHTML = "";
+  $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
+    <button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>
+    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email"><button class="btn ghost wide" data-act="magic">${t("email")}</button></div>`;
+}
+sb.auth.onAuthStateChange((ev, session) => {
+  if (session?.provider_token) localStorage.setItem("nw.gtoken", JSON.stringify({ tok: session.provider_token, exp: Date.now() + 55 * 60000 }));
+  const was = S.user?.id; S.user = session?.user ?? null;
+  if (!S.user) { S.loaded = false; authScreen(); return; }
+  if (was !== S.user.id) load().catch((err) => { console.error(err); toast(err.message, true); });
+});
+applyTheme();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
