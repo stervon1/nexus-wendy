@@ -15,6 +15,8 @@ const T = {
     today: "Today", calendar: "Calendar", journal: "Journal", days: "Days", settings: "Settings",
     signin: "Sign in", google: "Continue with Google", email: "Email me a sign-in link", emailPh: "you@email.com",
     linkSent: "Check your email for the link.", or: "or",
+    password: "Password (8+ characters)", signInBtn: "Sign in", createAcct: "Create account", magicInstead: "Email me a link instead",
+    confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong email or password, or the account isn't confirmed yet.", shortPw: "Use at least 8 characters.",
     checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
     save: "Save", saved: "Saved", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
     events: "Events", noEvents: "Nothing on the calendar.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
@@ -50,6 +52,8 @@ const T = {
     today: "오늘", calendar: "캘린더", journal: "일기", days: "하루", settings: "설정",
     signin: "로그인", google: "Google로 계속하기", email: "이메일로 로그인 링크 받기", emailPh: "you@email.com",
     linkSent: "이메일에서 링크를 확인하세요.", or: "또는",
+    password: "비밀번호 (8자 이상)", signInBtn: "로그인", createAcct: "계정 만들기", magicInstead: "대신 이메일 링크 받기",
+    confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "이메일이나 비밀번호가 틀렸거나 아직 확인되지 않은 계정이에요.", shortPw: "8자 이상 입력하세요.",
     checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
     save: "저장", saved: "저장됨", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
     events: "일정", noEvents: "일정이 없어요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
@@ -482,6 +486,14 @@ document.addEventListener("click", async (e) => {
     catch { toast("public/dev-login.js missing", true); }
   }
   else if (act === "authLang") { localStorage.setItem("nw.lang", d.v); applyTheme(); authScreen(); }
+  else if (act === "pwLogin" || act === "pwSignup") {
+    const email = $("#authEmail").value.trim(), password = $("#authPw").value;
+    if (!email || !password) return;
+    if (password.length < 8) return toast(t("shortPw"), true);
+    if (act === "pwLogin") { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) toast(t("badLogin"), true); }
+    else { const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) toast(error.message, true); else if (!data.session) toast(t("confirmSent")); }
+  }
   else if (act === "magic") {
     const email = $("#authEmail").value.trim(); if (!email) return;
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
@@ -500,7 +512,11 @@ function authScreen() {
   $("#nav").innerHTML = $("#tabbar").innerHTML = "";
   $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
     ${GOOGLE ? `<button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>` : ""}
-    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email"><button class="btn wide" data-act="magic">${t("email")}</button>
+    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email">
+    <input type="password" id="authPw" placeholder="${t("password")}" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px">
+    <button class="btn wide" data-act="pwLogin">${t("signInBtn")}</button>
+    <button class="btn ghost wide" data-act="pwSignup">${t("createAcct")}</button>
+    <button class="link small" data-act="magic">${t("magicInstead")}</button>
     ${LOCAL ? `<div class="or">localhost</div><button class="btn ghost wide" data-act="devLogin">Test login (seeded test user)</button>` : ""}
     <div class="row" style="justify-content:center">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${lang() === v ? "on" : ""}" data-act="authLang" data-v="${v}">${l}</button>`).join("")}</div></div>`;
 }
