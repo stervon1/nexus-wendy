@@ -2,7 +2,7 @@
 // Ported from NEXUS for Mac (cc-ios/web/public/app.js): rankColor, heatmap, week strip, task rows, toast, theme.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { CONFIG } from "./config.js";
-const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname); // test login only shows here
+const LOCAL = location.protocol === "http:" && /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname); // test login: Mac or home Wi-Fi only, never the hosted https site
 const GOOGLE = !!CONFIG.google; // Google Calendar off until the OAuth client exists
 
 const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
