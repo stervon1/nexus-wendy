@@ -61,7 +61,7 @@ const T = {
     notifTest: "Send a test", notifSent: "Sent. Check your notifications.", notifNone: "No device is signed up yet.",
     notifDenied: "Notifications are blocked. Allow them for this site in your browser settings, then try again.",
     notifUnsupported: "This browser can't get reminders. On a phone, add the app to your home screen and open it from there.",
-    notifIos: "On iPhone: Share → Add to Home Screen, open NEXUS from there, then turn reminders on.",
+    notifIos: "On iPhone: Share → Add to Home Screen, open Wendy's Hub from there, then turn reminders on.",
     notifActive: "On for this device.", pushCheckin: "Morning: rate yesterday (skipped if you already did)", pushJournal: "Evening: journal (skipped if you already wrote)", calendars: "Calendars to show",
     hi: (n) => (n ? `Hi, ${n}` : "Hi"), tokenGone: "Calendar access expired. Reconnect to refresh it.",
     moods: ["Great", "Good", "Calm", "Tired", "Stressed", "Sad"],
@@ -131,7 +131,7 @@ const T = {
     notifTest: "테스트 알림 보내기", notifSent: "보냈어요. 알림을 확인해 보세요.", notifNone: "아직 등록된 기기가 없어요.",
     notifDenied: "알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시 해 주세요.",
     notifUnsupported: "이 브라우저는 알림을 받을 수 없어요. 휴대폰에서는 앱을 홈 화면에 추가하고 거기서 열어 주세요.",
-    notifIos: "아이폰: 공유 → 홈 화면에 추가, 거기서 NEXUS를 연 다음 알림을 켜세요.",
+    notifIos: "아이폰: 공유 → 홈 화면에 추가, 거기서 Wendy's Hub를 연 다음 알림을 켜세요.",
     notifActive: "이 기기에서 켜져 있어요.", pushCheckin: "아침: 어제 점수 매기기 (이미 했으면 안 와요)", pushJournal: "저녁: 일기 쓰기 (이미 썼으면 안 와요)", calendars: "표시할 캘린더",
     hi: (n) => (n ? `${n}님, 안녕하세요` : "안녕하세요"), tokenGone: "캘린더 접근이 만료됐어요. 다시 연결해 주세요.",
     moods: ["최고", "좋음", "평온", "피곤", "스트레스", "슬픔"],
@@ -397,7 +397,7 @@ const HELP = {
     reminders: ["Reminders", "Turn them on once on each device. Morning: a nudge to rate yesterday, skipped if you already did. Evening: a nudge to journal, skipped if you already wrote. Sunday 7 PM: your week in one look. Times follow your phone's time zone."],
     examples: ["Examples", "Shows how the app looks after a couple of months of use, with made-up days. Nothing you tap in examples is saved, and your real data comes right back when you exit."],
     privacy: ["Your privacy", "In the app, only your account can see your entries. Sterling built the app and runs the database, so technically he could see the data. He won't. Changing your password in Settings makes sure only you can sign in."],
-    guide: "How NEXUS works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
+    guide: "How Wendy's Hub works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
   },
   ko: {
     today: ["오늘", "홈 화면이에요. 어제 점수를 아직 안 매겼다면 여기서 매기고, 오늘 계획을 보고, 할 일을 체크하고, 저녁 회고를 써요. 여기 있는 건 각자 탭에도 있어요."],
@@ -964,7 +964,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme
 // ---------- boot ----------
 function authScreen() {
   $("#nav").innerHTML = $("#tabbar").innerHTML = "";
-  $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
+  $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>Wendy's Hub</h1>
     ${GOOGLE ? `<button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>` : ""}
     <input type="text" id="authEmail" placeholder="${t("emailPh")}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <input type="password" id="authPw" placeholder="${t("password")}" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px">

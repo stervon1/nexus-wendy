@@ -1,6 +1,6 @@
 {
-  "name": "NEXUS",
-  "short_name": "NEXUS",
+  "name": "Wendy's Hub",
+  "short_name": "Wendy's Hub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
