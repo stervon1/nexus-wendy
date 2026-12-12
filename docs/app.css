@@ -207,3 +207,4 @@ h1 .help { width: 21px; height: 21px; font-size: 12px; }
 :root[data-accent="violet"] { --accent: #6352CF; --on-accent: #FFFFFF; }
 :root[data-theme="midnight"][data-accent="blue"] { --accent: #6CB8FF; --on-accent: #04182B; }
 :root[data-theme="midnight"][data-accent="violet"] { --accent: #8B7CF6; --on-accent: #FFFFFF; }
+.ranklbl { font-weight: 700; font-size: 14px; margin-top: -2px; }
