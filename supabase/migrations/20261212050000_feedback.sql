@@ -1,0 +1,2 @@
+-- Applied Dec 11, 2026 as feedback. Table public.feedback (kind, message, screen, app_version, status new/seen/planned/done/wontdo, reply).
+-- RLS: she can insert (status new, no reply) and read her own; only the owner changes status or replies.

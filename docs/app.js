@@ -196,9 +196,9 @@ function rankColor(r) {
 const dayRow = (d) => S.days.find((x) => x.day === d);
 const rankOn = (d) => dayRow(d)?.rank ?? null;
 let toastTimer;
-function toast(msg, err = false) {
+function toast(msg, err = false, ms = 2600) {
   const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
 function applyTheme() {
   let th = localStorage.getItem("nw.theme") || "auto";
@@ -237,6 +237,7 @@ async function load() {
   if (qv === "weekly") { S.view = "journal"; history.replaceState(null, "", location.pathname); setTimeout(sheetWeekly, 50); }
   else if (qv === "checkin") { S.view = "today"; history.replaceState(null, "", location.pathname); }
   render();
+  checkUpdated();
   if (GOOGLE && gtok()) loadCalendar();
 }
 async function loadInsights() {
@@ -380,7 +381,7 @@ async function saveSettings(patch) {
 
 
 // ---------- help (every section explained, EN/KO) ----------
-const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "personalize", "reminders", "examples", "privacy"];
+const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "personalize", "reminders", "updates", "examples", "privacy"];
 const HELP = {
   en: {
     today: ["Today", "Your home screen. Rate yesterday if you haven't yet, see what's planned, check off tasks, and write tonight's reflection. Everything here also has its own tab."],
@@ -395,6 +396,7 @@ const HELP = {
     habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, seeing friends…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
     personalize: ["Make it yours", "Set your name and how the app greets you, the language, light or dark, the accent color, and the moods and habits you choose from. Changes apply right away and never change past entries."],
     reminders: ["Reminders", "Turn them on once on each device. Morning: a nudge to rate yesterday, skipped if you already did. Evening: a nudge to journal, skipped if you already wrote. Sunday 7 PM: your week in one look. Times follow your phone's time zone."],
+    updates: ["Updates and feedback", "The app updates itself: the next time you open it, you get the newest version, and a short note tells you when something changed. Settings > App has What's new, Coming soon, and Send feedback. Feedback goes to Sterling, and you can see there when your idea is planned or done."],
     examples: ["Examples", "Shows how the app looks after a couple of months of use, with made-up days. Nothing you tap in examples is saved, and your real data comes right back when you exit."],
     privacy: ["Your privacy", "In the app, only your account can see your entries. Sterling built the app and runs the database, so technically he could see the data. He won't. Changing your password in Settings makes sure only you can sign in."],
     guide: "How Wendy's Hub works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
@@ -412,6 +414,7 @@ const HELP = {
     habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, 친구 만남…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
     personalize: ["내 스타일로", "이름과 인사말, 언어, 밝은/어두운 테마, 강조색, 그리고 고를 기분과 습관을 정할 수 있어요. 바로 적용되고, 지난 기록은 바뀌지 않아요."],
     reminders: ["알림", "기기마다 한 번씩 켜요. 아침: 어제 점수 알림 (이미 했으면 안 와요). 저녁: 일기 알림 (이미 썼으면 안 와요). 일요일 저녁 7시: 한 주 요약. 시간은 휴대폰 시간대를 따라요."],
+    updates: ["업데이트와 의견", "앱은 저절로 업데이트돼요. 다음에 열 때 최신 버전이 되고, 뭔가 바뀌면 짧은 알림이 떠요. 설정 > 앱에 새 소식, 준비 중인 기능, 의견 보내기가 있어요. 의견은 Sterling에게 가고, 계획되거나 완료되면 거기서 볼 수 있어요."],
     examples: ["예시", "두어 달 쓰고 나면 앱이 어떻게 보이는지, 만들어 낸 날들로 보여줘요. 예시에서 누른 건 저장되지 않고, 나가면 진짜 기록이 그대로 돌아와요."],
     privacy: ["개인정보", "앱 안에서는 본인 계정만 기록을 볼 수 있어요. 앱을 만든 Sterling이 데이터베이스를 관리해서 기술적으로는 볼 수 있지만, 보지 않을 거예요. 설정에서 비밀번호를 바꾸면 본인만 로그인할 수 있어요."],
     guide: "앱 사용 설명서", guideIntro: "앱의 모든 기능을 하나씩 설명해요. 어디서든 ⓘ를 누르면 같은 설명을 볼 수 있어요.", back: "뒤로",
@@ -437,6 +440,84 @@ function vGuide() {
   return `${head(esc(H("guide")), null, `<button class="btn ghost small" data-act="go" data-v="settings">${esc(H("back"))}</button>`)}
     <div class="small muted">${esc(H("guideIntro"))}</div>
     <div class="guide">${HELP_ORDER.map((k) => `<section class="card"><h2>${esc(H(k)[0])}</h2><div class="helpbody">${esc(H(k)[1])}</div></section>`).join("")}</div>`;
+}
+
+// ---------- app updates, coming soon, feedback ----------
+// Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
+const APP_VERSION = "1.1";
+const UPDATES = [
+  { v: "1.1", date: "2026-12-11",
+    en: ["What's new, Coming soon and Send feedback are now in Settings."],
+    ko: ["설정에 새 소식, 준비 중인 기능, 의견 보내기가 생겼어요."] },
+  { v: "1.0", date: "2026-12-11",
+    en: ["Welcome! Rate your days, plan tasks, journal in the evening and see your patterns.", "Reminders, habits, your own moods and greeting, Korean and English."],
+    ko: ["환영해요! 하루 점수, 할 일 계획, 저녁 일기, 나만의 패턴을 볼 수 있어요.", "알림, 습관, 나만의 기분과 인사말, 한국어와 영어를 지원해요."] },
+];
+const COMING = [
+  { en: ["Share with your AI", "Send your days and insights to ChatGPT, Claude or Gemini in one tap, with your journal only if you choose."],
+    ko: ["내 AI에게 공유", "하루 기록과 인사이트를 ChatGPT, Claude, Gemini에 한 번에 보내요. 일기는 원할 때만 포함돼요."] },
+  { en: ["Download your data", "A spreadsheet of your days and a full backup file, so your data is always yours."],
+    ko: ["내 데이터 내려받기", "하루 기록 스프레드시트와 전체 백업 파일. 내 데이터는 언제나 내 것이에요."] },
+  { en: ["Google Calendar (optional)", "See your Google events in Plan and add scheduled tasks to Google. Nothing gets overwritten."],
+    ko: ["Google 캘린더 (선택)", "계획에서 Google 일정을 보고, 잡은 할 일을 Google에 추가해요. 아무것도 덮어쓰지 않아요."] },
+];
+const ABOUT = {
+  en: { app: "App", version: (v) => `Version ${v}`, whatsNew: "What's new", coming: "Coming soon", feedback: "Send feedback",
+    updated: (v) => `Updated to ${v}. See what's new in Settings.`, comingNote: "Planned, not promised. Tell me what you'd like most.",
+    fbTitle: "Send feedback", fbNote: "Goes straight to Sterling. You'll see here when it's planned or done.",
+    fbKinds: [["idea", "Idea"], ["bug", "Something's wrong"], ["other", "Other"]], fbPh: "What would make the app better for you?",
+    fbSend: "Send", fbSent: "Sent. Thank you!", fbMine: "Your feedback", fbNone: "Nothing sent yet.",
+    fbStatus: { new: "Sent", seen: "Seen", planned: "Planned", done: "Done ✓", wontdo: "Not for now" }, reply: "Reply" },
+  ko: { app: "앱", version: (v) => `버전 ${v}`, whatsNew: "새 소식", coming: "준비 중인 기능", feedback: "의견 보내기",
+    updated: (v) => `${v} 버전으로 업데이트됐어요. 설정에서 새 소식을 확인해 보세요.`, comingNote: "계획이지 약속은 아니에요. 가장 갖고 싶은 걸 알려 주세요.",
+    fbTitle: "의견 보내기", fbNote: "Sterling에게 바로 전달돼요. 계획되거나 완료되면 여기서 볼 수 있어요.",
+    fbKinds: [["idea", "아이디어"], ["bug", "뭔가 이상해요"], ["other", "기타"]], fbPh: "앱이 더 좋아지려면 뭐가 있으면 좋을까요?",
+    fbSend: "보내기", fbSent: "보냈어요. 고마워요!", fbMine: "보낸 의견", fbNone: "아직 보낸 의견이 없어요.",
+    fbStatus: { new: "보냄", seen: "확인함", planned: "계획됨", done: "완료 ✓", wontdo: "지금은 보류" }, reply: "답장" },
+};
+const A = (k, ...a) => { const v = ABOUT[lang()][k] ?? ABOUT.en[k]; return typeof v === "function" ? v(...a) : v; };
+const fmtDate = (s) => parse(s).toLocaleDateString(loc(), { month: "short", day: "numeric", year: "numeric" });
+function checkUpdated() { // one-time note after an update; first-ever open just records the version
+  const seen = localStorage.getItem("nw.seenVersion");
+  if (seen && seen !== APP_VERSION) setTimeout(() => toast(A("updated", APP_VERSION), false, 6000), 1200);
+  localStorage.setItem("nw.seenVersion", APP_VERSION);
+}
+function aboutCard() {
+  return `<section class="card stack"><h2><span class="h2t">${A("app")}</span><span class="muted small">${A("version", APP_VERSION)}</span></h2>
+    <div class="menu">
+      <button data-act="whatsNew"><span>${A("whatsNew")}</span><span class="muted">›</span></button>
+      <button data-act="comingSoon"><span>${A("coming")}</span><span class="muted">›</span></button>
+      <button data-act="feedback"><span>${A("feedback")}</span><span class="muted">›</span></button>
+    </div></section>`;
+}
+function sheetWhatsNew() {
+  openSheet(`<h3>${A("whatsNew")}</h3>${UPDATES.map((u) => `<div class="entry"><div class="spread"><b>${A("version", u.v)}</b><span class="small muted">${fmtDate(u.date)}</span></div>
+    <ul class="upd">${(u[lang()] || u.en).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+    <button class="btn ghost" data-act="close">${lang() === "ko" ? "닫기" : "Close"}</button>`);
+}
+function sheetComing() {
+  openSheet(`<h3>${A("coming")}</h3><div class="small muted">${A("comingNote")}</div>
+    ${COMING.map((c) => { const [title, body] = c[lang()] || c.en; return `<div class="entry"><b>${esc(title)}</b><div class="small" style="margin-top:3px">${esc(body)}</div></div>`; }).join("")}
+    <div class="row"><button class="btn" data-act="feedback">${A("feedback")}</button><button class="btn ghost" data-act="close">${lang() === "ko" ? "닫기" : "Close"}</button></div>`);
+}
+async function sheetFeedback(kind = "idea") {
+  const { data: mine } = S.sample ? { data: [] } : await sb.from("feedback").select("*").order("created_at", { ascending: false }).limit(20);
+  openSheet(`<h3>${A("fbTitle")}</h3><div class="small muted">${A("fbNote")}</div>
+    <div class="chips" id="fbKind">${A("fbKinds").map(([k, l]) => `<button class="chip ${k === kind ? "on" : ""}" data-act="fbKind" data-k="${k}">${l}</button>`).join("")}</div>
+    <textarea id="fbMsg" rows="5" maxlength="4000" placeholder="${A("fbPh")}"></textarea>
+    <div class="row"><button class="btn" data-act="fbSend">${A("fbSend")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>
+    <div class="dayh">${A("fbMine")}</div>
+    ${(mine || []).map((f) => `<div class="entry"><div class="spread small"><span class="muted">${fmtDate(f.created_at.slice(0, 10))} · ${esc((A("fbKinds").find(([k]) => k === f.kind) || [, f.kind])[1])}</span><span class="pill ${f.status === "done" ? "ok" : ""}">${esc(A("fbStatus")[f.status] || f.status)}</span></div>
+      <div class="body">${esc(f.message)}</div>${f.reply ? `<div class="small" style="margin-top:4px"><b>${A("reply")}:</b> ${esc(f.reply)}</div>` : ""}</div>`).join("") || `<div class="empty">${A("fbNone")}</div>`}`);
+  setTimeout(() => $("#fbMsg")?.focus(), 50);
+}
+async function sendFeedback() {
+  const message = $("#fbMsg").value.trim(); if (!message) return;
+  if (S.sample) { toast(t("sampleNote")); return closeSheet(); }
+  const kind = $("#fbKind .chip.on")?.dataset.k || "idea";
+  const { error } = await sb.from("feedback").insert({ kind, message, screen: S.view, app_version: APP_VERSION });
+  if (error) return toast(error.message, true);
+  toast(A("fbSent")); sheetFeedback(kind);
 }
 
 // ---------- views ----------
@@ -656,6 +737,7 @@ function vSettings() {
         ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
         <div class="row">${gtok() ? "" : `<button class="btn ghost small" data-act="google">${t("reconnect")}</button>`}<button class="btn ghost small" data-act="gDisconnect">${t("gDisconnect")}</button></div>`
       : `<button class="btn ghost" data-act="google">${t("gConnect")}</button>`}<div class="small muted">${t("gNote")}</div></section>` : ""}
+    ${aboutCard()}
     <section class="card stack">${hh(t("account"), "privacy")}<div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
@@ -882,6 +964,11 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
   if (act === "help") { sheetHelp(d.k); return; }
+  if (act === "whatsNew") { sheetWhatsNew(); return; }
+  if (act === "comingSoon") { sheetComing(); return; }
+  if (act === "feedback") { sheetFeedback(); return; }
+  if (act === "fbKind") { document.querySelectorAll("#fbKind .chip").forEach((c) => c.classList.toggle("on", c === el)); return; }
+  if (act === "fbSend") { sendFeedback(); return; }
   if (act === "moodAdd") { const label = $("#moodName").value.trim(); if (!label) return; saveSettings({ moods: [...moodsList(), { key: "m" + Date.now().toString(36), emoji: $("#moodEmoji").value.trim() || null, label }] }); return; }
   if (act === "moodDel") { const left = moodsList().filter((m) => m.key !== d.k); if (!left.length) return; saveSettings({ moods: left }); return; }
   if (act === "moodReset") { saveSettings({ moods: null }); return; }
