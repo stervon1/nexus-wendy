@@ -19,10 +19,11 @@ const T = {
     confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong username or password.", newPw: "New password", changePw: "Change password", pwChanged: "Password changed.", account: "Account", shortPw: "Use at least 8 characters.",
     checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
     save: "Save", saved: "Saved", done: "Done", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
-    events: "Events", noEvents: "Nothing on the calendar.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
+    events: "Events", noEvents: "Nothing on the calendar.", comingUp: "Coming up", planFreeToday: "Nothing planned today. Free day.", nextUp: "Next up", planSomething: "Plan something",
+    planEmptyT: "Your next 8 days are open", planEmptyB: "Add a task, then tap Schedule to give it a day and time. It shows up here.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
     calNote: "Samsung Calendar and Apple Calendar both show your Google calendars, so this covers all three.",
     tasks: "Tasks", noTasks: "No tasks. Nice.", addTask: "Add a task", add: "Add", overdue: "Overdue", due: "Due",
-    schedule: "Schedule", scheduled: "On your calendar", date: "Date", start: "Start", minutes: "Minutes", unscheduled: "To schedule",
+    schedule: "Schedule", scheduled: "Scheduled", date: "Date", start: "Start", minutes: "Minutes", unscheduled: "To schedule",
     evening: "Evening reflection", write: "Write", entries: "Entries", noEntries: "No entries yet.", newPrompt: "Another question",
     weekly: "Weekly review", lastWeek: "Last 7 days", nextWeek: "Next 7 days", avg: "Average", logged: "logged",
     weeklyPh: "What went well, what was hard, what to carry into next week", oneThing: "One thing for next week",
@@ -90,10 +91,11 @@ const T = {
     confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "아이디나 비밀번호가 틀렸어요.", newPw: "새 비밀번호", changePw: "비밀번호 변경", pwChanged: "비밀번호가 변경됐어요.", account: "계정", shortPw: "8자 이상 입력하세요.",
     checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
     save: "저장", saved: "저장됨", done: "완료", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
-    events: "일정", noEvents: "일정이 없어요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
+    events: "일정", noEvents: "일정이 없어요.", comingUp: "다가오는 일정", planFreeToday: "오늘은 계획이 없어요. 자유로운 하루!", nextUp: "다음 일정", planSomething: "계획 세우기",
+    planEmptyT: "앞으로 8일이 비어 있어요", planEmptyB: "할 일을 추가하고 \"일정 잡기\"를 누르면 날짜와 시간을 정할 수 있어요. 여기에 나타나요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
     calNote: "삼성 캘린더와 Apple 캘린더 모두 Google 캘린더를 보여줘서, 이것 하나로 세 곳이 다 연결돼요.",
     tasks: "할 일", noTasks: "할 일이 없어요.", addTask: "할 일 추가", add: "추가", overdue: "지남", due: "마감",
-    schedule: "일정 잡기", scheduled: "캘린더에 추가됨", date: "날짜", start: "시작", minutes: "분", unscheduled: "일정 잡을 것",
+    schedule: "일정 잡기", scheduled: "일정 잡힘", date: "날짜", start: "시작", minutes: "분", unscheduled: "일정 잡을 것",
     evening: "저녁 회고", write: "쓰기", entries: "기록", noEntries: "아직 기록이 없어요.", newPrompt: "다른 질문",
     weekly: "주간 회고", lastWeek: "지난 7일", nextWeek: "다음 7일", avg: "평균", logged: "기록",
     weeklyPh: "잘된 것, 힘들었던 것, 다음 주에 가져갈 것", oneThing: "다음 주 한 가지",
@@ -447,8 +449,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.3";
+const APP_VERSION = "1.4";
 const UPDATES = [
+  { v: "1.4", date: "2026-12-11",
+    en: ["Plan shows what's next when today is free, and tips for planning when the week is empty."],
+    ko: ["오늘 계획이 없으면 다음 일정을 보여주고, 한 주가 비어 있으면 계획하는 방법을 알려줘요."] },
   { v: "1.3", date: "2026-12-11",
     en: ["Check-in stays open after you pick a number, so you can add a mood, habits and a note. Tap Done when you're finished."],
     ko: ["점수를 고른 뒤에도 체크인이 열려 있어서 기분, 습관, 메모를 더할 수 있어요. 다 했으면 '완료'를 눌러요."] },
@@ -588,11 +593,20 @@ function eventsCard(days, title) {
       .map((x) => ({ t: x.scheduled_start, html: `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}${x.scheduled_end ? ` <span class="muted small">– ${fmtTime(x.scheduled_end)}</span>` : ""}${x.gcal_event_id ? ` <span class="gtag">G</span>` : ""}</span></div>` }));
     const evs = eventsFor(d).map((e) => ({ t: e.allDay ? "0" : e.start, html: `<div class="ev"><span class="t">${e.allDay ? t("allDay") : fmtTime(e.start)}</span><span class="bar" style="background:${e.color || "var(--blue)"}"></span><span class="title">${esc(e.title)}</span></div>` }));
     const all = [...xs, ...evs].sort((a, b) => a.t.localeCompare(b.t));
-    if (days.length > 1 && !all.length) return "";
+    if (!all.length) return ""; // empty days fall through to planEmpty()
     return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") + (all.map((x) => x.html).join("") || `<div class="empty">${t("noEvents")}</div>`);
   }).join("");
   const foot = days.length > 1 && GOOGLE && !gtok() ? `<div class="small muted" style="margin-top:8px">${t(localStorage.getItem("nw.gconnected") ? "gExpired" : "calOff")}${localStorage.getItem("nw.gconnected") ? ` <button class="link small" data-act="google">${t("reconnect")}</button>` : ""}</div>` : "";
-  return `<section class="card">${hh(title, "plan")}${blocks || `<div class="empty">${t("noEvents")}</div>`}${foot}</section>`;
+  return `<section class="card">${hh(title, "plan")}${blocks || planEmpty(days.length === 1)}${foot}</section>`;
+}
+function planEmpty(todayOnly) {
+  const now = new Date().toISOString();
+  const next = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && x.scheduled_start > now).sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start))[0];
+  if (todayOnly) return `<div class="emptystate small"><div>${t("planFreeToday")}</div>
+    ${next ? `<div class="muted" style="margin-top:4px">${t("nextUp")}: <b style="color:var(--text)">${esc(next.title)}</b> · ${fmtDay(iso(new Date(next.scheduled_start)), { weekday: "short", month: "short", day: "numeric" })} ${fmtTime(next.scheduled_start)}</div>`
+      : `<button class="link small" data-act="go" data-v="calendar" style="margin-top:4px">${t("planSomething")} ›</button>`}</div>`;
+  return `<div class="emptystate">${icon("calendar")}<div class="es-t">${t("planEmptyT")}</div><div class="small muted">${t("planEmptyB")}</div>
+    <button class="btn small" data-act="focusTask">${t("addTask")}</button></div>`;
 }
 function taskRow(x) {
   const late = x.due_date && x.due_date < today();
@@ -703,7 +717,7 @@ function vInsights() {
 }
 function vCalendar() {
   const ds = Array.from({ length: 8 }, (_, i) => add(today(), i));
-  return `${head(t("plan"), "plan")}<div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
+  return `${head(t("plan"), "plan")}<div class="panes"><div class="col">${eventsCard(ds, t("comingUp"))}</div>
     <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"), false)}</div></div>`;
 }
 function vJournal() {
@@ -980,6 +994,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
   if (act === "help") { sheetHelp(d.k); return; }
+  if (act === "focusTask") { const i = $("#newTask"); if (i) { i.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => i.focus(), 250); } return; }
   if (act === "whatsNew") { sheetWhatsNew(); return; }
   if (act === "comingSoon") { sheetComing(); return; }
   if (act === "feedback") { sheetFeedback(); return; }
