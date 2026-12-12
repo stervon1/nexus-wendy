@@ -18,7 +18,7 @@ const T = {
     password: "Password (8+ characters)", signInBtn: "Sign in", createAcct: "Create account", magicInstead: "Email me a link instead",
     confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong username or password.", newPw: "New password", changePw: "Change password", pwChanged: "Password changed.", account: "Account", shortPw: "Use at least 8 characters.",
     checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
-    save: "Save", saved: "Saved", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
+    save: "Save", saved: "Saved", done: "Done", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
     events: "Events", noEvents: "Nothing on the calendar.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
     calNote: "Samsung Calendar and Apple Calendar both show your Google calendars, so this covers all three.",
     tasks: "Tasks", noTasks: "No tasks. Nice.", addTask: "Add a task", add: "Add", overdue: "Overdue", due: "Due",
@@ -89,7 +89,7 @@ const T = {
     password: "비밀번호 (8자 이상)", signInBtn: "로그인", createAcct: "계정 만들기", magicInstead: "대신 이메일 링크 받기",
     confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "아이디나 비밀번호가 틀렸어요.", newPw: "새 비밀번호", changePw: "비밀번호 변경", pwChanged: "비밀번호가 변경됐어요.", account: "계정", shortPw: "8자 이상 입력하세요.",
     checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
-    save: "저장", saved: "저장됨", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
+    save: "저장", saved: "저장됨", done: "완료", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
     events: "일정", noEvents: "일정이 없어요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
     calNote: "삼성 캘린더와 Apple 캘린더 모두 Google 캘린더를 보여줘서, 이것 하나로 세 곳이 다 연결돼요.",
     tasks: "할 일", noTasks: "할 일이 없어요.", addTask: "할 일 추가", add: "추가", overdue: "지남", due: "마감",
@@ -315,6 +315,7 @@ async function pushTasksToGoogle() {
 }
 
 async function saveDay(day, patch) {
+  const typed = $(`#note-${day}`)?.value.trim(); if (typed && !("note" in patch)) patch = { ...patch, note: typed };
   if (S.sample) { const old = dayRow(day) || { id: "sd-new-" + day, day }; S.days = [{ ...old, ...patch }, ...S.days.filter((x) => x.day !== day)].sort((a, b) => b.day.localeCompare(a.day)); return sampleRefresh(); }
   const { data, error } = await sb.from("days").upsert({ day, ...patch }, { onConflict: "user_id,day" }).select().single();
   if (error) return toast(error.message, true);
@@ -446,8 +447,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 const UPDATES = [
+  { v: "1.3", date: "2026-12-11",
+    en: ["Check-in stays open after you pick a number, so you can add a mood, habits and a note. Tap Done when you're finished."],
+    ko: ["점수를 고른 뒤에도 체크인이 열려 있어서 기분, 습관, 메모를 더할 수 있어요. 다 했으면 '완료'를 눌러요."] },
   { v: "1.2", date: "2026-12-11",
     en: ["Settings now has a Google Calendar switch. It turns on once calendar sync is ready.", "Coming soon is updated: Export and Galaxy Fold features."],
     ko: ["설정에 Google 캘린더 스위치가 생겼어요. 캘린더 연동이 준비되면 켤 수 있어요.", "준비 중인 기능이 업데이트됐어요: 내보내기, 갤럭시 폴드 기능."] },
@@ -572,7 +576,8 @@ function checkinCard(day, label) {
     ${rankPicker(day, row?.rank)}
     <label class="f">${t("mood")}${moodChips(day, row?.mood)}</label>
     ${habitChips(day)}
-    <div class="addrow"><input type="text" id="note-${day}" placeholder="${t("notePh")}" value="${esc(row?.note)}"><button class="btn" data-act="note" data-day="${day}">${t("save")}</button></div>
+    <input type="text" id="note-${day}" placeholder="${t("notePh")}" value="${esc(row?.note)}">
+    <button class="btn wide" data-act="checkinDone" data-day="${day}" ${row?.rank ? "" : "disabled"}>${t("done")}</button>
   </section>`;
 }
 function eventsFor(day) { const mine = new Set(S.tasks.map((x) => x.gcal_event_id).filter(Boolean)); return (S.events || []).filter((e) => e.day === day && !mine.has(e.id)); }
@@ -614,7 +619,7 @@ function journalPrompt() {
 function vToday() {
   const y = add(today(), -1), hour = new Date().getHours();
   const hi = `<div class="head"><h1 class="h1t">${greet()}${help("today")}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
-  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("plan")),
+  const left = [rankOn(y) == null || S.checkinOpen === y ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("plan")),
     tasksCard((x) => !x.due_date || x.due_date <= today() || (x.scheduled_start && iso(new Date(x.scheduled_start)) === today()), t("tasks"))].join("");
   const right = [S.ins?.daily?.n_all ? `<section class="card">${hh(t("insights"), "insights", `<button class="link small" data-act="go" data-v="insights">${t("seeAll")} ›</button>`)}<div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
   return hi + `<div class="panes"><div class="col">${left}</div><div class="col">${right}</div></div>`;
@@ -984,7 +989,7 @@ document.addEventListener("click", async (e) => {
   if (act === "moodDel") { const left = moodsList().filter((m) => m.key !== d.k); if (!left.length) return; saveSettings({ moods: left }); return; }
   if (act === "moodReset") { saveSettings({ moods: null }); return; }
   if (act === "guide") { closeSheet(); S.view = "guide"; render(); window.scrollTo(0, 0); return; }
-  if (act === "habit") { toggleHabit(d.day, d.h); return; }
+  if (act === "habit") { S.checkinOpen = d.day; toggleHabit(d.day, d.h); return; }
   if (act === "habitsToggle") { saveSettings({ habits_enabled: el.checked }); return; }
   if (act === "habitAdd") { addHabit($("#habitName").value, $("#habitEmoji").value.trim()); return; }
   if (act === "habitSug") { addHabit(d.n, d.e); return; }
@@ -1001,8 +1006,14 @@ document.addEventListener("click", async (e) => {
   if (act === "tourEnd") { endTour(); return; }
   if (act === "replayTour") { startTour(0); return; }
   if (act === "go") { S.view = d.v; render(); $("#main").scrollTo?.(0, 0); window.scrollTo(0, 0); }
-  else if (act === "rank") { await saveDay(d.day, { rank: +d.r, note: $(`#note-${d.day}`)?.value || dayRow(d.day)?.note || null }); if (!$("#sheet").hidden) sheetDay(d.day); }
-  else if (act === "mood") { await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
+  else if (act === "rank") { S.checkinOpen = d.day; await saveDay(d.day, { rank: +d.r, note: $(`#note-${d.day}`)?.value.trim() || dayRow(d.day)?.note || null }); if (!$("#sheet").hidden) sheetDay(d.day); }
+  else if (act === "checkinDone") {
+    const note = $(`#note-${d.day}`)?.value.trim() || null;
+    S.checkinOpen = null;
+    if (note !== (dayRow(d.day)?.note ?? null)) await saveDay(d.day, { note }); else render();
+    if (!$("#sheet").hidden) closeSheet();
+  }
+  else if (act === "mood") { S.checkinOpen = d.day; await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
   else if (act === "note") { await saveDay(d.day, { note: $(`#note-${d.day}`).value.trim() || null }); if (!$("#sheet").hidden) closeSheet(); }
   else if (act === "day") sheetDay(d.day);
   else if (act === "addTask") { const v = $("#newTask").value.trim(); if (v) addTask(v); }
