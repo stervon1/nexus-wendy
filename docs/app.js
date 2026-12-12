@@ -32,7 +32,7 @@ const T = {
     tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
     tour: [
       ["Hi Wendy! 👋", "A quick tour of your app, about 1 minute. Tap Next, or Skip anytime."],
-      ["Rate yesterday", "Every morning, give yesterday a score from 1 to 10, pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
+      ["Rate yesterday", "Every morning, give yesterday a score from 1 to 9. 5 is an ordinary day: higher was better, lower was harder. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
       ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
       ["Evening journal", "After 5 PM a question appears on Today. Write a few lines about your day, or tap Another question. Weekly review sums up your whole week."],
@@ -81,7 +81,7 @@ const T = {
     tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
     tour: [
       ["누나, 안녕하세요! 👋", "앱을 1분 정도 같이 둘러볼게요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
-      ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 10까지 점수 매기고, 기분 고르고, 한 줄 써요. 10초면 끝나고 이 앱의 핵심이에요."],
+      ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날이고, 높을수록 좋은 날, 낮을수록 힘든 날이에요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
       ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
       ["저녁 일기", "오후 5시 이후에 오늘 화면에 질문이 나와요. 하루에 대해 몇 줄 쓰거나 \"다른 질문\"을 눌러요. 주간 회고는 한 주를 정리해 줘요."],
@@ -284,7 +284,7 @@ function render() {
 }
 
 function rankPicker(day, sel) {
-  return `<div class="ranks">${Array.from({ length: 10 }, (_, i) => i + 1).map((r) =>
+  return `<div class="spread small muted" style="margin-bottom:4px"><span>1 ${lang() === "ko" ? "힘든 날" : "hard day"}</span><span>5 ${lang() === "ko" ? "평범" : "ordinary"}</span><span>9 ${lang() === "ko" ? "최고의 날" : "best day"}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
     `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}">${r}</button>`).join("")}</div>`;
 }
 function moodChips(day, sel) {
@@ -423,7 +423,7 @@ function vDays() {
   const yr = new Date().getFullYear(), rs = S.days.filter((d) => d.day.startsWith(String(yr)) && d.rank != null).map((d) => d.rank);
   return `<div class="head"><h1>${t("days")}</h1></div><div class="panes"><div class="col">
     <section class="card"><h2>${t("year")} ${yr}</h2>${heatmap(yr)}<div class="spread small muted" style="margin-top:8px"><span>${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.filter((r) => r >= 6).length} ${t("goodDays")}</span>
-    <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 10</span></div></section>
+    <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 9</span></div></section>
     ${checkinCard(today(), lang() === "ko" ? "오늘" : "today")}</div>
     <div class="col"><section class="card"><h2>${t("recent")}</h2><div class="list">${S.days.slice(0, 30).map((d) => `<div class="item" style="grid-template-columns:96px 1fr auto;cursor:pointer" data-act="day" data-day="${d.day}">
       <span class="muted small">${fmtDay(d.day)}</span><span>${esc(d.note || "")}${d.mood ? ` <span class="muted small">· ${t("moods")[MOOD_KEYS.indexOf(d.mood)] ?? ""}</span>` : ""}</span><b style="color:${rankColor(d.rank)}">${d.rank ?? ""}</b></div>`).join("") || `<div class="empty">${t("notRanked")}</div>`}</div></section></div></div>`;
@@ -449,7 +449,7 @@ function vSettings() {
 
 // ---------- tutorial ----------
 const TOUR = [
-  { v: "today" }, { v: "today", sel: ".ranks", alt: ".card" }, { v: "today", sel: "#newTask" },
+  { v: "today" }, { v: "today", sel: ".ranks", alt: ".week" }, { v: "today", sel: "#newTask" },
   { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".heat" },
   { v: "insights", sel: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
 ];
