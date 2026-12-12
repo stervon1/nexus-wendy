@@ -38,10 +38,15 @@ const T = {
       ["Evening journal", "After 5 PM a question appears on Today. Write a few lines about your day, or tap Another question. Weekly review sums up your whole week."],
       ["Your year", "Every day you rate becomes a colored square. Tap any day to see or change it."],
       ["Insights", "Your averages, best days and moods. Patterns, like your best weekday, show up after about 3 weeks of check-ins."],
-      ["Make it yours", "Switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
+      ["Make it yours", "Turn on reminders, switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
       ["You're ready!", "Start by rating yesterday. 화이팅!"],
     ],
-    remindNote: "Reminders arrive in a later version; times are saved now.", calendars: "Calendars to show",
+    remindNote: "Times are in your phone's time zone.", notif: "Reminders", notifOn: "Turn on reminders", notifOff: "Turn off on this device",
+    notifTest: "Send a test", notifSent: "Sent. Check your notifications.", notifNone: "No device is signed up yet.",
+    notifDenied: "Notifications are blocked. Allow them for this site in your browser settings, then try again.",
+    notifUnsupported: "This browser can't get reminders. On a phone, add the app to your home screen and open it from there.",
+    notifIos: "On iPhone: Share → Add to Home Screen, open NEXUS from there, then turn reminders on.",
+    notifActive: "On for this device.", pushCheckin: "Morning: rate yesterday (skipped if you already did)", pushJournal: "Evening: journal (skipped if you already wrote)", calendars: "Calendars to show",
     hi: (n) => (n ? `Hi, ${n}` : "Hi"), tokenGone: "Calendar access expired. Reconnect to refresh it.",
     moods: ["Great", "Good", "Calm", "Tired", "Stressed", "Sad"],
     insights: "Insights", dailyIns: "Daily", weeklyIns: "This week", patterns: "Patterns", plan: "Plan",
@@ -87,10 +92,15 @@ const T = {
       ["저녁 일기", "오후 5시 이후에 오늘 화면에 질문이 나와요. 하루에 대해 몇 줄 쓰거나 \"다른 질문\"을 눌러요. 주간 회고는 한 주를 정리해 줘요."],
       ["누나의 한 해", "점수 매긴 날은 색깔 칸이 돼요. 아무 날이나 누르면 보거나 고칠 수 있어요."],
       ["인사이트", "평균, 좋은 날, 기분을 보여줘요. 가장 좋은 요일 같은 패턴은 3주 정도 기록하면 나와요."],
-      ["내 스타일로", "언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
+      ["내 스타일로", "알림 켜기, 언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
       ["준비 끝!", "어제 점수부터 매겨볼까요? 화이팅!"],
     ],
-    remindNote: "알림은 다음 버전에서 추가돼요. 시간은 지금 저장돼요.", calendars: "표시할 캘린더",
+    remindNote: "휴대폰 시간대 기준이에요.", notif: "알림", notifOn: "알림 켜기", notifOff: "이 기기에서 알림 끄기",
+    notifTest: "테스트 알림 보내기", notifSent: "보냈어요. 알림을 확인해 보세요.", notifNone: "아직 등록된 기기가 없어요.",
+    notifDenied: "알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시 해 주세요.",
+    notifUnsupported: "이 브라우저는 알림을 받을 수 없어요. 휴대폰에서는 앱을 홈 화면에 추가하고 거기서 열어 주세요.",
+    notifIos: "아이폰: 공유 → 홈 화면에 추가, 거기서 NEXUS를 연 다음 알림을 켜세요.",
+    notifActive: "이 기기에서 켜져 있어요.", pushCheckin: "아침: 어제 점수 매기기 (이미 했으면 안 와요)", pushJournal: "저녁: 일기 쓰기 (이미 썼으면 안 와요)", calendars: "표시할 캘린더",
     hi: (n) => (n ? `${n}님, 안녕하세요` : "안녕하세요"), tokenGone: "캘린더 접근이 만료됐어요. 다시 연결해 주세요.",
     moods: ["최고", "좋음", "평온", "피곤", "스트레스", "슬픔"],
     insights: "인사이트", dailyIns: "오늘", weeklyIns: "이번 주", patterns: "패턴", plan: "계획",
@@ -174,11 +184,14 @@ async function load() {
   ]);
   for (const r of [st, ds, js, ts]) if (r.error) throw r.error;
   S.settings = st.data;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (S.settings && tz && S.settings.timezone !== tz) { S.settings.timezone = tz; sb.from("settings").update({ timezone: tz }).eq("user_id", S.user.id).then(() => {}); }
   if (!S.settings) {
     const { data, error } = await sb.from("settings").insert({ language: lang(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }).select().single();
     if (error) throw error; S.settings = data;
   }
   S.days = ds.data; S.journal = js.data; S.tasks = ts.data; S.loaded = true;
+  await pushState();
   if (!S.settings.tutorial_done_at && S.tour == null) { S.tour = 0; S.view = "today"; }
   S.promptIx = parse(today()).getDate() % PROMPTS.en.length;
   applyTheme();
@@ -436,15 +449,60 @@ function vSettings() {
     <label class="f">${t("language")}<div class="chips">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${st.language === v ? "on" : ""}" data-act="lang" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("theme")}<div class="chips">${[["auto", t("auto")], ["paper", t("light")], ["midnight", t("dark")]].map(([v, l]) => `<button class="chip ${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("accent")}<div class="chips">${[["pink", "●"], ["mint", "●"]].map(([v, l]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${v === "pink" ? "#D2557A" : "#0C9469"}">${l}</button>`).join("")}</div></label>
-    <label class="f">${t("reminders")}<div class="row"><span class="small">${t("checkinAt")}</span><input type="time" id="setCk" value="${(st.checkin_reminder || "").slice(0, 5)}" style="width:auto"><span class="small">${t("journalAt")}</span><input type="time" id="setJr" value="${(st.journal_reminder || "").slice(0, 5)}" style="width:auto"></div><span class="small muted" style="font-weight:400">${t("remindNote")}</span></label>
     <button class="btn" data-act="saveSettings">${t("save")}</button></section></div>
-    <div class="col">${GOOGLE ? `<section class="card stack"><h2>${t("calendar")}</h2>
+    <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>${t("calendar")}</h2>
       ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
       <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>` : ""}
     <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
       <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+}
+
+// ---------- push reminders ----------
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+S.pushSub = null;
+const b64u = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function pushState() {
+  if (!PUSH_OK) return;
+  try { const reg = await navigator.serviceWorker.getRegistration(); S.pushSub = reg ? await reg.pushManager.getSubscription() : null; } catch { S.pushSub = null; } // getRegistration never hangs
+}
+async function enablePush() {
+  if (!PUSH_OK) return toast(t(IOS && !STANDALONE ? "notifIos" : "notifUnsupported"), true);
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return toast(t("notifDenied"), true);
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CONFIG.vapidPublic) }));
+  const k = sub.toJSON().keys;
+  const { error } = await sb.from("push_subscriptions").upsert({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: "endpoint" });
+  if (error) return toast(error.message, true);
+  S.pushSub = sub;
+  await saveSettings({ push_checkin: true, push_journal: true });
+  testPush();
+}
+async function disablePush() {
+  if (S.pushSub) { await sb.from("push_subscriptions").delete().eq("endpoint", S.pushSub.endpoint); await S.pushSub.unsubscribe().catch(() => {}); }
+  S.pushSub = null;
+  const { count } = await sb.from("push_subscriptions").select("id", { count: "exact", head: true });
+  if (!count) await saveSettings({ push_checkin: false, push_journal: false }); else render();
+}
+async function testPush() {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(`${CONFIG.supabaseUrl}/functions/v1/send-reminders`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`, apikey: CONFIG.supabaseKey }, body: JSON.stringify({ test: true }) });
+  const j = await r.json().catch(() => ({}));
+  toast(j.sent ? t("notifSent") : j.error || t("notifNone"), !j.sent);
+}
+function notifCard() {
+  const st = S.settings, on = !!S.pushSub;
+  return `<section class="card stack"><h2>${t("notif")}</h2>
+    ${on ? `<div class="small" style="color:var(--accent);font-weight:600">${t("notifActive")}</div>
+      <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_checkin" ${st.push_checkin ? "checked" : ""}>${t("pushCheckin")}</label>
+      <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_journal" ${st.push_journal ? "checked" : ""}>${t("pushJournal")}</label>
+      <div class="row"><button class="btn ghost small" data-act="pushTest">${t("notifTest")}</button><button class="btn ghost small" data-act="pushOff">${t("notifOff")}</button></div>`
+    : `<button class="btn" data-act="pushOn">${t("notifOn")}</button>${IOS && !STANDALONE ? `<div class="small muted">${t("notifIos")}</div>` : ""}`}
+    <div class="row"><span class="small">${t("checkinAt")}</span><input type="time" id="setCk" value="${(st.checkin_reminder || "").slice(0, 5)}" style="width:auto"><span class="small">${t("journalAt")}</span><input type="time" id="setJr" value="${(st.journal_reminder || "").slice(0, 5)}" style="width:auto"></div>
+    <div class="small muted">${t("remindNote")}</div></section>`;
 }
 
 // ---------- tutorial ----------
@@ -511,6 +569,10 @@ function sheetWeekly() {
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
+  if (act === "pushOn") { enablePush(); return; }
+  if (act === "pushOff") { disablePush(); return; }
+  if (act === "pushTest") { testPush(); return; }
+  if (act === "pushFlag") { saveSettings({ [d.k]: el.checked }); return; }
   if (act === "tourStep") { startTour(+d.i); return; }
   if (act === "tourEnd") { endTour(); return; }
   if (act === "replayTour") { startTour(0); return; }
@@ -536,7 +598,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "accent") { localStorage.setItem("nw.accent", d.v); applyTheme(); render(); }
   else if (act === "saveSettings") {
     const cals = [...document.querySelectorAll("[data-cal]")].filter((c) => c.checked).map((c) => c.dataset.cal);
-    await saveSettings({ display_name: $("#setName").value.trim() || null, checkin_reminder: $("#setCk").value || null, journal_reminder: $("#setJr").value || null, ...(cals.length ? { calendars: cals } : {}) });
+    await saveSettings({ display_name: $("#setName").value.trim() || null, checkin_reminder: $("#setCk")?.value || null, journal_reminder: $("#setJr")?.value || null, ...(cals.length ? { calendars: cals } : {}) });
     toast(t("saved")); if (cals.length) loadCalendar();
   }
   else if (act === "changePw") {
@@ -563,6 +625,9 @@ document.addEventListener("click", async (e) => {
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
     toast(error ? error.message : t("linkSent"), !!error);
   }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "setCk" || e.target.id === "setJr") saveSettings({ [e.target.id === "setCk" ? "checkin_reminder" : "journal_reminder"]: e.target.value || null }).then(() => toast(t("saved")));
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.id === "newTask") $("[data-act=addTask]").click();
