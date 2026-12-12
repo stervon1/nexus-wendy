@@ -29,13 +29,25 @@ const T = {
     year: "Year", recent: "Recent days", notRanked: "not ranked", goodDays: "good days (6+)",
     language: "Language", theme: "Theme", auto: "Auto", light: "Paper", dark: "Midnight", accent: "Accent",
     name: "Your name", signout: "Sign out", reminders: "Reminder times", checkinAt: "Check-in", journalAt: "Journal",
+    tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
+    tour: [
+      ["Hi Wendy! 👋", "A quick tour of your app, about 1 minute. Tap Next, or Skip anytime."],
+      ["Rate yesterday", "Every morning, give yesterday a score from 1 to 10, pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
+      ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
+      ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
+      ["Evening journal", "After 5 PM a question appears on Today. Write a few lines about your day, or tap Another question. Weekly review sums up your whole week."],
+      ["Your year", "Every day you rate becomes a colored square. Tap any day to see or change it."],
+      ["Insights", "Your averages, best days and moods. Patterns, like your best weekday, show up after about 3 weeks of check-ins."],
+      ["Make it yours", "Switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
+      ["You're ready!", "Start by rating yesterday. 화이팅!"],
+    ],
     remindNote: "Reminders arrive in a later version; times are saved now.", calendars: "Calendars to show",
     hi: (n) => (n ? `Hi, ${n}` : "Hi"), tokenGone: "Calendar access expired. Reconnect to refresh it.",
     moods: ["Great", "Good", "Calm", "Tired", "Stressed", "Sad"],
     insights: "Insights", dailyIns: "Daily", weeklyIns: "This week", patterns: "Patterns", plan: "Plan",
     yRank: (r, a) => a == null ? `Yesterday was a ${r}.` : r > a ? `Yesterday was a ${r}, above your 30-day average of ${a}.` : r === a ? `Yesterday was a ${r}, right on your 30-day average.` : `Yesterday was a ${r}. Your 30-day average is ${a}.`,
     noY: "Yesterday isn't logged yet.", streak: (n) => `${n}-day check-in streak.`,
-    taskLine: (n, o) => `${n} task${n === 1 ? "" : "s"} today${o ? `, ${o} overdue` : ""}.`,
+    taskLine: (n, o) => n ? `${n} task${n === 1 ? "" : "s"} today${o ? `, ${o} overdue` : ""}.` : `${o} overdue task${o === 1 ? "" : "s"}.`,
     agoMonth: "A month ago", agoYear: "A year ago",
     wkAvg: (a, p) => p == null ? `Average ${a} this week.` : `Average ${a} this week, ${a > p ? "up" : a < p ? "down" : "same as"} ${a === p ? "" : "from "}${p} the week before.`,
     goodOf: (g, n) => `${g} of ${n} logged days were good (6+).`, best: "Best day", low: "Hardest day",
@@ -66,13 +78,25 @@ const T = {
     year: "올해", recent: "최근", notRanked: "기록 없음", goodDays: "좋은 날 (6+)",
     language: "언어", theme: "테마", auto: "자동", light: "페이퍼", dark: "미드나잇", accent: "강조색",
     name: "이름", signout: "로그아웃", reminders: "알림 시간", checkinAt: "체크인", journalAt: "일기",
+    tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
+    tour: [
+      ["누나, 안녕하세요! 👋", "앱을 1분 정도 같이 둘러볼게요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
+      ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 10까지 점수 매기고, 기분 고르고, 한 줄 써요. 10초면 끝나고 이 앱의 핵심이에요."],
+      ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
+      ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
+      ["저녁 일기", "오후 5시 이후에 오늘 화면에 질문이 나와요. 하루에 대해 몇 줄 쓰거나 \"다른 질문\"을 눌러요. 주간 회고는 한 주를 정리해 줘요."],
+      ["누나의 한 해", "점수 매긴 날은 색깔 칸이 돼요. 아무 날이나 누르면 보거나 고칠 수 있어요."],
+      ["인사이트", "평균, 좋은 날, 기분을 보여줘요. 가장 좋은 요일 같은 패턴은 3주 정도 기록하면 나와요."],
+      ["내 스타일로", "언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
+      ["준비 끝!", "어제 점수부터 매겨볼까요? 화이팅!"],
+    ],
     remindNote: "알림은 다음 버전에서 추가돼요. 시간은 지금 저장돼요.", calendars: "표시할 캘린더",
     hi: (n) => (n ? `${n}님, 안녕하세요` : "안녕하세요"), tokenGone: "캘린더 접근이 만료됐어요. 다시 연결해 주세요.",
     moods: ["최고", "좋음", "평온", "피곤", "스트레스", "슬픔"],
     insights: "인사이트", dailyIns: "오늘", weeklyIns: "이번 주", patterns: "패턴", plan: "계획",
     yRank: (r, a) => a == null ? `어제는 ${r}점이었어요.` : r > a ? `어제는 ${r}점, 30일 평균 ${a}보다 높았어요.` : r === a ? `어제는 ${r}점, 30일 평균과 같아요.` : `어제는 ${r}점이었어요. 30일 평균은 ${a}예요.`,
     noY: "어제는 아직 기록하지 않았어요.", streak: (n) => `${n}일 연속 체크인.`,
-    taskLine: (n, o) => `오늘 할 일 ${n}개${o ? `, 지난 것 ${o}개` : ""}.`,
+    taskLine: (n, o) => n ? `오늘 할 일 ${n}개${o ? `, 지난 것 ${o}개` : ""}.` : `기한 지난 할 일 ${o}개.`,
     agoMonth: "한 달 전", agoYear: "일 년 전",
     wkAvg: (a, p) => p == null ? `이번 주 평균 ${a}.` : `이번 주 평균 ${a}, 지난주 ${p}${a > p ? "보다 올랐어요" : a < p ? "보다 내려갔어요" : "와 같아요"}.`,
     goodOf: (g, n) => `기록한 ${n}일 중 ${g}일이 좋은 날 (6+).`, best: "가장 좋은 날", low: "가장 힘든 날",
@@ -97,7 +121,7 @@ const PROMPTS = {
 const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
 
 // ---------- state ----------
-const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null };
+const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null, tour: null };
 const lang = () => S.settings?.language || localStorage.getItem("nw.lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
 const t = (k, ...a) => { const v = T[lang()][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
 const $ = (s) => document.querySelector(s);
@@ -155,6 +179,7 @@ async function load() {
     if (error) throw error; S.settings = data;
   }
   S.days = ds.data; S.journal = js.data; S.tasks = ts.data; S.loaded = true;
+  if (!S.settings.tutorial_done_at && S.tour == null) { S.tour = 0; S.view = "today"; }
   S.promptIx = parse(today()).getDate() % PROMPTS.en.length;
   applyTheme();
   await loadInsights();
@@ -254,6 +279,7 @@ function render() {
   if (!S.user) return;
   if (!S.loaded) { $("#main").innerHTML = `<div class="loading">…</div>`; return; }
   nav();
+  setTimeout(drawTour, 0);
   $("#main").innerHTML = `<div class="page">${({ today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
 }
 
@@ -417,7 +443,35 @@ function vSettings() {
       <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>` : ""}
     <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
+      <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
       <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+}
+
+// ---------- tutorial ----------
+const TOUR = [
+  { v: "today" }, { v: "today", sel: ".ranks", alt: ".card" }, { v: "today", sel: "#newTask" },
+  { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".heat" },
+  { v: "insights", sel: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
+];
+function startTour(i = 0) { S.tour = i; S.view = TOUR[i].v; render(); window.scrollTo(0, 0); }
+function drawTour() {
+  document.querySelectorAll(".tour-hi").forEach((e) => e.classList.remove("tour-hi"));
+  let card = $("#tour");
+  if (S.tour == null) { card?.remove(); document.body.classList.remove("touring"); return; }
+  const i = S.tour, st = TOUR[i], [title, body] = t("tour")[i], last = i === TOUR.length - 1;
+  if (!card) { card = document.createElement("div"); card.id = "tour"; card.className = "tour"; document.body.append(card); }
+  document.body.classList.add("touring");
+  card.innerHTML = `<div class="spread small muted"><span>${i + 1} / ${TOUR.length}</span>${last ? "" : `<button class="link small" data-act="tourEnd">${t("tourSkip")}</button>`}</div>
+    <div class="tour-t">${esc(title)}</div><div>${esc(body)}</div>
+    <div class="row" style="justify-content:flex-end">${i > 0 && !last ? `<button class="btn ghost small" data-act="tourStep" data-i="${i - 1}">${t("tourBack")}</button>` : ""}
+    ${last ? `<button class="btn" data-act="tourEnd">${t("tourGo")}</button>` : `<button class="btn" data-act="tourStep" data-i="${i + 1}">${t("tourNext")}</button>`}</div>`;
+  const el = (st.sel && $("#main " + st.sel)) || (st.alt && $("#main " + st.alt));
+  if (el) { el.classList.add("tour-hi"); setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }
+}
+async function endTour() {
+  S.tour = null; S.view = "today"; render(); window.scrollTo(0, 0);
+  if (!S.settings.tutorial_done_at) await sb.from("settings").update({ tutorial_done_at: new Date().toISOString() }).eq("user_id", S.user.id).then(({ data }) => {});
+  S.settings.tutorial_done_at = S.settings.tutorial_done_at || new Date().toISOString();
 }
 
 // ---------- sheets ----------
@@ -457,6 +511,9 @@ function sheetWeekly() {
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
+  if (act === "tourStep") { startTour(+d.i); return; }
+  if (act === "tourEnd") { endTour(); return; }
+  if (act === "replayTour") { startTour(0); return; }
   if (act === "go") { S.view = d.v; render(); $("#main").scrollTo?.(0, 0); window.scrollTo(0, 0); }
   else if (act === "rank") { await saveDay(d.day, { rank: +d.r, note: $(`#note-${d.day}`)?.value || dayRow(d.day)?.note || null }); if (!$("#sheet").hidden) sheetDay(d.day); }
   else if (act === "mood") { await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
@@ -522,7 +579,6 @@ function authScreen() {
     <input type="text" id="authEmail" placeholder="${t("emailPh")}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <input type="password" id="authPw" placeholder="${t("password")}" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px">
     <button class="btn wide" data-act="pwLogin">${t("signInBtn")}</button>
-    <button class="btn ghost wide" data-act="pwSignup">${t("createAcct")}</button>
     <button class="link small" data-act="magic">${t("magicInstead")}</button>
     ${LOCAL ? `<div class="or">localhost</div><button class="btn ghost wide" data-act="devLogin">Test login (seeded test user)</button>` : ""}
     <div class="row" style="justify-content:center">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${lang() === v ? "on" : ""}" data-act="authLang" data-v="${v}">${l}</button>`).join("")}</div></div>`;
