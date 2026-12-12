@@ -42,12 +42,17 @@ main { padding: calc(18px + env(safe-area-inset-top)) 16px calc(86px + env(safe-
 .tabbar .ic { width: 22px; height: 22px; }
 .tabbar button.on { color: var(--accent); }
 
-@media (min-width: 720px) {
+/* Unfolded Fold (about 690 to 760 wide) and small tablets: two panes, tab bar stays at the bottom */
+@media (min-width: 600px) {
+  main { padding-left: 20px; padding-right: 20px; }
+  .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+}
+/* Mac and wide windows: sidebar + two panes */
+@media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 200px 1fr; height: 100vh; }
   .side { display: flex; flex-direction: column; gap: 14px; border-right: 1px solid var(--line); padding: 18px 12px; overflow-y: auto; }
   .tabbar { display: none; }
   main { overflow-y: auto; padding: 26px 28px 60px; }
-  .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 8px; font-weight: 750; letter-spacing: 0; font-size: 16px; }
 .brand img { width: 28px; height: 28px; border-radius: 7px; }
@@ -119,7 +124,7 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 .entry:first-child { border-top: 0; }
 .entry .body { white-space: pre-wrap; margin-top: 4px; }
 .spreadbook { display: grid; gap: 16px; }
-@media (min-width: 720px) { .spreadbook { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 600px) { .spreadbook { grid-template-columns: 1fr 1fr; } }
 
 /* Year grid: one row per month, 31 columns, sized to the card so the whole year shows with no scrolling */
 .yr { display: grid; grid-template-columns: 27px repeat(31, minmax(0, 1fr)); gap: 2px 1.5px; align-items: center; }
@@ -129,7 +134,7 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 .yr i.x { background: none; cursor: default; }
 .yr i.fut { background: none; box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
 .yr i.today { outline: 2px solid var(--text); outline-offset: 1px; }
-@media (min-width: 720px) { .yr { gap: 3px 2px; } .yr i, .yr .ym { height: 16px; line-height: 16px; } }
+@media (min-width: 600px) { .yr { gap: 3px 2px; } .yr i, .yr .ym { height: 16px; line-height: 16px; } }
 .rkey { display: flex; align-items: center; gap: 2px; margin-top: 10px; }
 .rkey i { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rkey span { font-size: 11.5px; color: var(--muted); padding: 0 4px; white-space: nowrap; }
@@ -145,7 +150,8 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 .sheet-back { position: fixed; inset: 0; background: rgb(0 0 0 / 0.35); z-index: 90; }
 .sheet { position: fixed; z-index: 100; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; background: var(--card);
   border-radius: 18px 18px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px var(--shadow); display: grid; gap: 14px; }
-@media (min-width: 720px) { .sheet { left: auto; top: 0; width: 420px; max-height: none; border-radius: 0; border-left: 1px solid var(--line); } }
+@media (min-width: 600px) and (max-width: 899.98px) { .sheet { left: 50%; right: auto; width: min(600px, 100%); transform: translateX(-50%); } }
+@media (min-width: 900px) { .sheet { left: auto; top: 0; width: 420px; max-height: none; border-radius: 0; border-left: 1px solid var(--line); } }
 .sheet h3 { margin: 0; font-size: 18px; }
 
 .toast { position: fixed; z-index: 1100; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-weight: 600; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); max-width: 90vw; }
@@ -164,7 +170,7 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 .tour { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); display: grid; gap: 8px;
   background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 40px var(--shadow), 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .tour-t { font-size: 18px; font-weight: 700; }
-@media (min-width: 720px) { .tour { left: auto; right: 24px; bottom: 24px; width: 380px; } }
+@media (min-width: 900px) { .tour { left: auto; right: 24px; bottom: 24px; width: 380px; } }
 body.touring main { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
 .tour-hi { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; transition: outline-color .2s; }
 
@@ -184,7 +190,7 @@ body.touring main { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
 
 /* Insights: week tiles */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 720px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px var(--shadow); min-width: 0; }
 .tile .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .tile .big { font-size: 30px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -216,7 +222,7 @@ h1 .help { width: 21px; height: 21px; font-size: 12px; }
 .helpbody { line-height: 1.6; }
 .sheet .helpbody { font-size: 15.5px; }
 .guide { display: grid; gap: 12px; }
-@media (min-width: 720px) { .guide { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 600px) { .guide { grid-template-columns: 1fr 1fr; } }
 
 /* Editable mood chips */
 .chip.editable { display: inline-flex; align-items: center; gap: 6px; cursor: default; padding-right: 6px; }
@@ -277,3 +283,23 @@ ul.upd li { margin: 3px 0; }
 .rchip.none { background: var(--faint); color: var(--muted); }
 .dv-rank { display: flex; gap: 14px; align-items: center; }
 .dv-note { font-size: 16px; line-height: 1.5; }
+
+/* ---------- Galaxy Fold postures (Viewport Segments, Chrome 138+). Only apply while the phone is half-open. ---------- */
+/* Half-open like a book: one pane on each side of the crease, nothing laid across it */
+@media (horizontal-viewport-segments: 2) {
+  .shell { display: block; height: auto; }
+  .side { display: none; }
+  .tabbar { display: grid; }
+  main { overflow: visible; padding: calc(18px + env(safe-area-inset-top)) 0 calc(86px + env(safe-area-inset-bottom)); }
+  .page { max-width: none; }
+  .page > :not(.panes) { margin-left: 16px; margin-right: 16px; }
+  .panes { grid-template-columns: env(viewport-segment-width 0 0, 50%) env(viewport-segment-width 1 0, 50%);
+    gap: 16px calc(env(viewport-segment-left 1 0, 50%) - env(viewport-segment-right 0 0, 50%)); }
+  .panes > .col { padding: 0 16px; }
+  .sheet { left: env(viewport-segment-left 1 0, 50%); right: 0; top: auto; bottom: 0; width: auto; transform: none; max-height: 88vh; border-radius: 18px 18px 0 0; border-left: 0; }
+}
+/* Half-open like a laptop (Flex mode): the page stays on the top half, sheets and typing take the bottom half */
+@media (vertical-viewport-segments: 2) {
+  .sheet { top: env(viewport-segment-top 0 1, 50%); bottom: 0; left: 0; right: 0; width: auto; transform: none; max-height: none; border-radius: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .sheet-back { bottom: auto; height: env(viewport-segment-bottom 0 0, 50%); }
+}

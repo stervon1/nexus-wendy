@@ -192,6 +192,7 @@ const rankColor = (r) => (r == null ? "var(--faint)" : `var(--r${r})`); // fill
 const rankFg = (r) => `var(--f${r})`; // text on the fill
 const rankInk = (r) => (r == null ? "var(--muted)" : `var(--k${r})`); // colored text on a card
 const dayRow = (d) => S.days.find((x) => x.day === d);
+const noteEl = (day) => (!$("#sheet").hidden && $(`#sheet #note-${day}`)) || $(`#note-${day}`);
 const rankOn = (d) => dayRow(d)?.rank ?? null;
 let toastTimer;
 function toast(msg, err = false, ms = 2600) {
@@ -231,10 +232,10 @@ async function load() {
   applyTheme();
   await loadInsights();
   if (!S.settings.tutorial_done_at && S.tour == null) { enterSample(); S.tour = 0; S.view = "today"; } // first run: tour with examples
-  const qv = new URLSearchParams(location.search).get("open"); // from a notification tap
-  if (qv === "weekly") { S.view = "journal"; history.replaceState(null, "", location.pathname); setTimeout(sheetWeekly, 50); }
-  else if (qv === "checkin") { S.view = "today"; history.replaceState(null, "", location.pathname); }
+  const qv = new URLSearchParams(location.search).get("open"); // from an icon shortcut, a reminder, or Share
+  if (qv) history.replaceState(null, "", location.pathname);
   render();
+  if (qv) handleOpen(qv);
   checkUpdated();
   if (GOOGLE && gtok()) loadCalendar();
 }
@@ -311,7 +312,7 @@ async function pushTasksToGoogle() {
 }
 
 async function saveDay(day, patch) {
-  const typed = $(`#note-${day}`)?.value.trim(); if (typed && !("note" in patch)) patch = { ...patch, note: typed };
+  const typed = noteEl(day)?.value.trim(); if (typed && !("note" in patch)) patch = { ...patch, note: typed };
   if (S.sample) { const old = dayRow(day) || { id: "sd-new-" + day, day }; S.days = [{ ...old, ...patch }, ...S.days.filter((x) => x.day !== day)].sort((a, b) => b.day.localeCompare(a.day)); return sampleRefresh(); }
   const { data, error } = await sb.from("days").upsert({ day, ...patch }, { onConflict: "user_id,day" }).select().single();
   if (error) return toast(error.message, true);
@@ -380,7 +381,7 @@ async function saveSettings(patch) {
 
 
 // ---------- help (every section explained, EN/KO) ----------
-const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "personalize", "reminders", "updates", "examples", "privacy"];
+const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "personalize", "reminders", "galaxy", "updates", "examples", "privacy"];
 const HELP = {
   en: {
     today: ["Today", "Your home screen. Rate yesterday if you haven't yet, see what's planned, check off tasks, and write tonight's reflection. Everything here also has its own tab."],
@@ -396,6 +397,7 @@ const HELP = {
     personalize: ["Make it yours", "Set your name and how the app greets you, the language, light or dark, the accent color, and the moods and habits you choose from. Changes apply right away and never change past entries."],
     reminders: ["Reminders", "Turn them on once on each device. Morning: a nudge to rate yesterday, skipped if you already did. Evening: a nudge to journal, skipped if you already wrote. Sunday 7 PM: your week in one look. Times follow your phone's time zone."],
     updates: ["Updates and feedback", "The app updates itself: the next time you open it, you get the newest version, and a short note tells you when something changed. Settings > App has What's new, Coming soon, and Send feedback. Feedback goes to Sterling, and you can see there when your idea is planned or done."],
+    galaxy: ["Shortcuts, sharing and the Fold", "Long-press the app icon for shortcuts: Check in, Write journal, Add a task, Weekly review. From any other app, tap Share and pick Wendy's Hub to save text or a link as a task or a journal note. Reminders have buttons that jump straight to rating or writing. On the Fold: open it flat for two columns; half-open it like a book and each side gets its own column; half-open it like a laptop and whatever you're writing sits on the bottom half. Shortcuts and sharing can take about a day to appear after an update."],
     examples: ["Examples", "Shows how the app looks after a couple of months of use, with made-up days. Nothing you tap in examples is saved, and your real data comes right back when you exit."],
     privacy: ["Your privacy", "In the app, only your account can see your entries. Sterling built the app and runs the database, so technically he could see the data. He won't. Changing your password in Settings makes sure only you can sign in."],
     guide: "How Wendy's Hub works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
@@ -414,6 +416,7 @@ const HELP = {
     personalize: ["내 스타일로", "이름과 인사말, 언어, 밝은/어두운 테마, 강조색, 그리고 고를 기분과 습관을 정할 수 있어요. 바로 적용되고, 지난 기록은 바뀌지 않아요."],
     reminders: ["알림", "기기마다 한 번씩 켜요. 아침: 어제 점수 알림 (이미 했으면 안 와요). 저녁: 일기 알림 (이미 썼으면 안 와요). 일요일 저녁 7시: 한 주 요약. 시간은 휴대폰 시간대를 따라요."],
     updates: ["업데이트와 의견", "앱은 저절로 업데이트돼요. 다음에 열 때 최신 버전이 되고, 뭔가 바뀌면 짧은 알림이 떠요. 설정 > 앱에 새 소식, 준비 중인 기능, 의견 보내기가 있어요. 의견은 Sterling에게 가고, 계획되거나 완료되면 거기서 볼 수 있어요."],
+    galaxy: ["바로가기, 공유, 폴드", "앱 아이콘을 길게 누르면 바로가기가 나와요: 체크인, 일기 쓰기, 할 일 추가, 주간 회고. 다른 앱에서 공유를 누르고 Wendy's Hub를 고르면 글이나 링크를 할 일이나 일기 메모로 저장할 수 있어요. 알림에는 바로 점수를 매기거나 일기를 쓰러 가는 버튼이 있어요. 폴드에서는 완전히 펼치면 두 칸으로 보이고, 책처럼 반쯤 접으면 양쪽에 한 칸씩 나뉘고, 노트북처럼 반쯤 접으면 쓰는 칸이 아래쪽 화면으로 와요. 바로가기와 공유는 업데이트 후 하루쯤 지나야 나타날 수 있어요."],
     examples: ["예시", "두어 달 쓰고 나면 앱이 어떻게 보이는지, 만들어 낸 날들로 보여줘요. 예시에서 누른 건 저장되지 않고, 나가면 진짜 기록이 그대로 돌아와요."],
     privacy: ["개인정보", "앱 안에서는 본인 계정만 기록을 볼 수 있어요. 앱을 만든 Sterling이 데이터베이스를 관리해서 기술적으로는 볼 수 있지만, 보지 않을 거예요. 설정에서 비밀번호를 바꾸면 본인만 로그인할 수 있어요."],
     guide: "앱 사용 설명서", guideIntro: "앱의 모든 기능을 하나씩 설명해요. 어디서든 ⓘ를 누르면 같은 설명을 볼 수 있어요.", back: "뒤로",
@@ -443,8 +446,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 const UPDATES = [
+  { v: "1.7", date: "2026-12-11",
+    en: ["Galaxy features: long-press the app icon for shortcuts (Check in, Write journal, Add a task, Weekly review), and Share from any app into Wendy's Hub as a task or a journal note. These can take about a day to appear.", "Reminders now have buttons that jump straight to rating or writing.", "Fold layout: two columns when it's open flat, one column per side when half-open like a book, and your writing on the bottom half when half-open like a laptop."],
+    ko: ["갤럭시 기능: 앱 아이콘을 길게 누르면 바로가기(체크인, 일기 쓰기, 할 일 추가, 주간 회고)가 나오고, 다른 앱에서 공유로 Wendy's Hub에 할 일이나 일기 메모로 저장할 수 있어요. 나타나는 데 하루쯤 걸릴 수 있어요.", "알림에 바로 점수를 매기거나 일기를 쓰러 가는 버튼이 생겼어요.", "폴드 화면: 완전히 펼치면 두 칸, 책처럼 반쯤 접으면 양쪽에 한 칸씩, 노트북처럼 반쯤 접으면 쓰는 칸이 아래쪽 화면에 와요."] },
   { v: "1.6", date: "2026-12-11",
     en: ["The year now fits on one screen: one row per month, no sideways scrolling. Tap a month name to open it below, and use ‹ › for other years.", "New colors for 1 to 9: red and orange below average, gray for 5, teal above. The key under the year shows all nine."],
     ko: ["한 해가 한 화면에 다 보여요. 한 줄이 한 달이고, 옆으로 넘길 필요가 없어요. 달 이름을 누르면 아래에서 그 달이 열리고, ‹ ›로 다른 해를 볼 수 있어요.", "1~9 색이 새로워졌어요. 빨간색과 주황색은 평균 이하, 회색은 5점, 청록색은 평균 이상이에요. 한 해 아래 색상표에서 1부터 9까지 볼 수 있어요."] },
@@ -470,8 +476,6 @@ const UPDATES = [
 const COMING = [
   { en: ["Export", "Send your days and insights to any AI tool or app in one tap (your journal only if you choose), or download a spreadsheet and a full backup."],
     ko: ["내보내기", "하루 기록과 인사이트를 AI나 다른 앱으로 한 번에 보내요 (일기는 원할 때만). 스프레드시트나 전체 백업 파일로도 받을 수 있어요."] },
-  { en: ["Galaxy Fold features", "Long-press shortcuts on the app icon, share text from other apps into the app, buttons on reminders, and a layout that splits exactly at the fold."],
-    ko: ["갤럭시 폴드 기능", "앱 아이콘 길게 눌러 바로가기, 다른 앱에서 공유로 바로 저장, 알림에서 바로 누르는 버튼, 접히는 부분에 딱 맞게 나뉘는 화면."] },
   { en: ["Google Calendar sync", "Turn it on in Settings to see your Google events in Plan and add scheduled tasks to Google. Nothing gets overwritten."],
     ko: ["Google 캘린더 연동", "설정에서 켜면 계획에서 Google 일정을 보고, 잡은 할 일을 Google에 추가해요. 아무것도 덮어쓰지 않아요."] },
 ];
@@ -533,6 +537,40 @@ async function sendFeedback() {
   if (error) return toast(error.message, true);
   toast(A("fbSent")); sheetFeedback(kind);
 }
+
+// ---------- shortcuts, reminder buttons and Share from other apps all land here ----------
+const FOLD = {
+  en: { shareTitle: "Save to Wendy's Hub", shareNote: "Shared from another app. Edit it if you like, then choose where it goes.", asTask: "Add as task", asJournal: "Save as journal note", sharedPrompt: "Saved note", taskAdded: "Added to your tasks" },
+  ko: { shareTitle: "Wendy's Hub에 저장", shareNote: "다른 앱에서 공유한 내용이에요. 고치고 싶으면 고친 다음 어디에 둘지 골라요.", asTask: "할 일로 추가", asJournal: "일기 메모로 저장", sharedPrompt: "저장한 메모", taskAdded: "할 일에 추가했어요" },
+};
+const F = (k) => (FOLD[lang()] || FOLD.en)[k];
+async function takeShared() { // what the service worker kept from the Share sheet; read once, then gone
+  try { const c = await caches.open("nw-share"), r = await c.match("shared"); if (!r) return null; const d = await r.json(); await c.delete("shared"); return d; } catch { return null; }
+}
+function sheetShare(d) {
+  const parts = [d.title, d.text, d.url].map((x) => (x || "").trim()).filter(Boolean);
+  const text = parts.filter((x, i) => parts.indexOf(x) === i && !parts.some((y, j) => j !== i && y.length > x.length && y.includes(x))).join("\n");
+  if (!text) return;
+  openSheet(`<h3>${esc(F("shareTitle"))}</h3><div class="small muted">${esc(F("shareNote"))}</div>
+    <textarea id="shBody" rows="5" maxlength="4000">${esc(text)}</textarea>
+    <div class="row"><button class="btn" data-act="shareTask">${F("asTask")}</button><button class="btn" data-act="shareJournal">${F("asJournal")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+}
+async function handleOpen(q) {
+  if (!S.loaded || S.tour != null) return; // not during the first-run tour
+  const go = (v) => { if (!$("#sheet").hidden) closeSheet(); S.view = v; render(); $("#main").scrollTo?.(0, 0); window.scrollTo(0, 0); };
+  const show = (el) => el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (q === "checkin" || q === "rate") {
+    go("today");
+    const y = add(today(), -1), day = q === "checkin" && rankOn(y) == null ? y : today();
+    const el = $(`.ranks [data-day="${day}"]`) || $(".ranks");
+    if (el) show(el.closest(".card") || el); else { go("days"); show($(".ranks")); }
+  } else if (q === "journal") { go("journal"); sheetWrite("evening", S.journal.find((j) => j.day === today() && j.kind === "evening") || null); }
+  else if (q === "task") { go("today"); const i = $("#newTask"); if (i) { show(i); setTimeout(() => i.focus(), 250); } }
+  else if (q === "plan") go("calendar");
+  else if (q === "weekly") { go("journal"); sheetWeekly(); }
+  else if (q === "share") { const d = await takeShared(); if (d) { go("today"); sheetShare(d); } }
+}
+navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.open) handleOpen(e.data.open); }); // reminder tapped while the app is open
 
 // ---------- history: month calendar or month cards (her choice), full day view ----------
 const ym = (d) => d.slice(0, 7);
@@ -1127,7 +1165,7 @@ document.addEventListener("click", async (e) => {
     if (!$("#sheet").hidden) closeSheet();
   }
   else if (act === "mood") { S.checkinOpen = d.day; await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
-  else if (act === "note") { await saveDay(d.day, { note: $(`#note-${d.day}`).value.trim() || null }); if (!$("#sheet").hidden) closeSheet(); }
+  else if (act === "note") { await saveDay(d.day, { note: noteEl(d.day).value.trim() || null }); if (!$("#sheet").hidden) closeSheet(); }
   else if (act === "day" || act === "dayView") sheetDayView(d.day);
   else if (act === "dayEdit") sheetDay(d.day);
   else if (act === "writeFor") sheetWrite("evening", { day: d.day, prompt: PROMPTS[lang()][S.promptIx % PROMPTS.en.length], body: "" });
@@ -1145,6 +1183,8 @@ document.addEventListener("click", async (e) => {
   else if (act === "pickMin") { document.querySelectorAll("#scMin .chip").forEach((c) => c.classList.toggle("on", c === el)); }
   else if (act === "doSched") scheduleTask(d.id, $("#scDate").value, $("#scTime").value, +($("#scMin .chip.on")?.dataset.m || 30));
   else if (act === "write") sheetWrite(d.kind);
+  else if (act === "shareTask") { const v = $("#shBody").value.replace(/\s+/g, " ").trim().slice(0, 300); if (v) { closeSheet(); await addTask(v); toast(F("taskAdded")); } }
+  else if (act === "shareJournal") { const v = $("#shBody").value.trim(); if (v) sheetWrite("free", { day: today(), prompt: F("sharedPrompt"), body: v }); }
   else if (act === "nextPrompt") { S.promptIx++; render(); }
   else if (act === "openEntry") { const j = S.journal.find((k) => k.id === d.id); j.kind === "weekly" ? sheetWeekly() : sheetWrite(j.kind, j); }
   else if (act === "saveEntry") { const body = $("#jBody").value.trim(); if (body) saveJournal({ id: d.id || null, kind: d.kind, prompt: d.prompt, body, day: S.journal.find((j) => j.id === d.id)?.day || d.day || today() }); }
