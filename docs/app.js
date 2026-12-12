@@ -30,8 +30,9 @@ const T = {
     language: "Language", theme: "Theme", auto: "Auto", light: "Paper", dark: "Midnight", accent: "Accent",
     name: "Your name", signout: "Sign out", reminders: "Reminder times", checkinAt: "Check-in", journalAt: "Journal",
     tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
+    sampleBanner: "Example data. Nothing you do here is saved.", sampleExit: "Exit examples", sampleSee: "See examples", sampleNote: "Example only, not saved.",
     tour: [
-      ["Hi Wendy! 👋", "A quick tour of your app, about 1 minute. Tap Next, or Skip anytime."],
+      ["Hi Wendy! 👋", "A quick tour, about 1 minute. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
       ["Rate yesterday", "Every morning, give yesterday a score from 1 to 9. 5 is an ordinary day: higher was better, lower was harder. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
       ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
@@ -84,8 +85,9 @@ const T = {
     language: "언어", theme: "테마", auto: "자동", light: "페이퍼", dark: "미드나잇", accent: "강조색",
     name: "이름", signout: "로그아웃", reminders: "알림 시간", checkinAt: "체크인", journalAt: "일기",
     tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
+    sampleBanner: "예시 데이터예요. 여기서 한 건 저장되지 않아요.", sampleExit: "예시 나가기", sampleSee: "예시 보기", sampleNote: "예시라서 저장되지 않아요.",
     tour: [
-      ["누나, 안녕하세요! 👋", "앱을 1분 정도 같이 둘러볼게요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
+      ["누나, 안녕하세요! 👋", "1분 정도 같이 둘러볼게요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
       ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날이고, 높을수록 좋은 날, 낮을수록 힘든 날이에요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
       ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
@@ -199,6 +201,7 @@ async function load() {
   if (GOOGLE) loadCalendar(); else render();
 }
 async function loadInsights() {
+  if (S.sample) { S.ins = computeInsights(S.days, S.journal, S.tasks); return; }
   const { data, error } = await sb.rpc("insights", { p_today: today() });
   if (error) console.error(error); else S.ins = data;
 }
@@ -239,17 +242,20 @@ function connectGoogle() {
 }
 
 async function saveDay(day, patch) {
+  if (S.sample) { const old = dayRow(day) || { id: "sd-new-" + day, day }; S.days = [{ ...old, ...patch }, ...S.days.filter((x) => x.day !== day)].sort((a, b) => b.day.localeCompare(a.day)); return sampleRefresh(); }
   const { data, error } = await sb.from("days").upsert({ day, ...patch }, { onConflict: "user_id,day" }).select().single();
   if (error) return toast(error.message, true);
   S.days = [data, ...S.days.filter((d) => d.day !== day)].sort((a, b) => b.day.localeCompare(a.day));
   toast(t("saved")); loadInsights().then(render); render();
 }
 async function addTask(title, due_date = null) {
+  if (S.sample) { S.tasks.push({ id: "st-new-" + Date.now(), title, due_date, status: "open", sort_order: 99 }); return sampleRefresh(); }
   const { data, error } = await sb.from("tasks").insert({ title, due_date, sort_order: Date.now() / 1e6 }).select().single();
   if (error) return toast(error.message, true);
   S.tasks.push(data); render();
 }
 async function patchTask(id, patch) {
+  if (S.sample) { S.tasks = S.tasks.map((x) => (x.id === id ? { ...x, ...patch } : x)); return sampleRefresh(); }
   const { data, error } = await sb.from("tasks").update(patch).eq("id", id).select().single();
   if (error) return toast(error.message, true);
   S.tasks = S.tasks.map((x) => (x.id === id ? data : x)); render(); loadInsights().then(render);
@@ -269,6 +275,7 @@ async function scheduleTask(id, date, time, minutes) {
   closeSheet(); toast(t("scheduled")); if (ev) loadCalendar();
 }
 async function saveJournal(row) {
+  if (S.sample) { const j = { ...row, id: row.id || "sj-new-" + Date.now(), created_at: new Date().toISOString() }; S.journal = [j, ...S.journal.filter((x) => x.id !== j.id)]; closeSheet(); return sampleRefresh(); }
   const q = row.id ? sb.from("journal_entries").update({ body: row.body, prompt: row.prompt }).eq("id", row.id)
     : sb.from("journal_entries").insert({ day: row.day, kind: row.kind, prompt: row.prompt, body: row.body });
   const { data, error } = await q.select().single();
@@ -293,7 +300,8 @@ function render() {
   if (!S.loaded) { $("#main").innerHTML = `<div class="loading">…</div>`; return; }
   nav();
   setTimeout(drawTour, 0);
-  $("#main").innerHTML = `<div class="page">${({ today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
+  const bar = S.sample ? `<div class="samplebar"><span>${t("sampleBanner")}</span>${S.tour == null ? `<button class="btn small" data-act="sampleExit">${t("sampleExit")}</button>` : ""}</div>` : "";
+  $("#main").innerHTML = `<div class="page">${bar}${({ today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
 }
 
 function rankPicker(day, sel) {
@@ -456,6 +464,7 @@ function vSettings() {
     <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
+      <button class="btn ghost" data-act="sampleSee">${t("sampleSee")}</button>
       <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
 }
 
@@ -505,13 +514,85 @@ function notifCard() {
     <div class="small muted">${t("remindNote")}</div></section>`;
 }
 
+// ---------- example mode (client-side only, never saved) ----------
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+function sampleData() {
+  const r = rng(7), ko = lang() === "ko", td = today(), pick = (a) => a[Math.floor(r() * a.length)];
+  const notes = ko ? ["친구랑 커피", "공부 오래 한 날", "강변 산책", "고양이랑 뒹굴뒹굴", "모의고사 끝!", "집에서 조용한 하루", "맛있는 저녁 외식", "병원 일이 바빴어요", "요가 다녀옴", "엄마랑 통화"]
+    : ["Coffee with a friend", "Long study day", "Walk by the river", "Lazy day with the cat", "Finished a practice exam!", "Quiet day at home", "Dinner out", "Busy day at the clinic", "Went to yoga", "Called mom"];
+  const bodies = ko ? ["오늘은 생각보다 잘 버텼다. 공부한 만큼 조금씩 쌓이는 느낌.", "피곤했지만 산책하고 나니 머리가 맑아졌다.", "친구랑 얘기하니까 마음이 가벼워졌다. 자주 연락해야지.", "계획한 걸 다 못 했지만 괜찮다. 내일 다시."]
+    : ["Held up better than I expected today. The studying is slowly adding up.", "Tired, but the walk cleared my head.", "Talking with a friend made everything feel lighter. Should call more often.", "Didn't finish everything I planned, and that's okay. Tomorrow again."];
+  const days = [], journal = [];
+  for (let i = 2; i <= 80; i++) {
+    if (i > 8 && r() < 0.07) continue; // keep the last week full so weekly insights look lived-in
+    const day = add(td, -i), dow = parse(day).getDay(), wrote = i <= 45 && r() < 0.45;
+    let x = 5.6 + (dow === 0 || dow === 6 ? 1.1 : 0) + (dow === 3 ? 0.6 : 0) + (wrote ? 0.6 : 0) + (r() - 0.5) * 3.2;
+    if (r() < 0.06) x -= 2.5;
+    const rank = Math.max(2, Math.min(9, Math.round(x)));
+    const mood = rank >= 8 ? pick(["great", "good"]) : rank >= 6 ? pick(["good", "calm", "good"]) : rank === 5 ? pick(["calm", "tired"]) : pick(["tired", "stressed", "sad"]);
+    days.push({ id: "sd" + i, day, rank, mood, note: r() < 0.8 ? pick(notes) : null });
+    if (wrote) journal.push({ id: "sj" + i, day, kind: "evening", prompt: PROMPTS[lang()][i % PROMPTS.en.length], body: pick(bodies), created_at: day + "T21:30:00" });
+  }
+  const at = (d, h) => new Date(`${d}T${h}:00`).toISOString();
+  const tasks = [
+    { id: "st1", title: ko ? "CT 수의사에게 이메일 보내기" : "Email the CT vet", due_date: td, status: "open", sort_order: 1 },
+    { id: "st2", title: ko ? "모의고사 3과목" : "Practice exam, section 3", due_date: add(td, 1), scheduled_start: at(add(td, 1), "15:00"), scheduled_end: at(add(td, 1), "17:00"), status: "open", sort_order: 2 },
+    { id: "st3", title: ko ? "고양이 사료 사기" : "Buy cat food", due_date: add(td, -1), status: "open", sort_order: 3 },
+    { id: "st4", title: ko ? "도서관 책 반납" : "Return library books", status: "done", done_at: new Date().toISOString(), sort_order: 4 },
+    { id: "st5", title: ko ? "요가" : "Yoga", due_date: add(td, 3), scheduled_start: at(add(td, 3), "18:30"), scheduled_end: at(add(td, 3), "19:30"), status: "open", sort_order: 5 },
+  ];
+  return { days: days.sort((a, b) => b.day.localeCompare(a.day)), journal, tasks };
+}
+// Same math as public.insights() in the database, run on the example data.
+function computeInsights(days, journal, tasks, td = today()) {
+  const d = days.filter((x) => x.rank != null), avg = (a) => (a.length ? +(a.reduce((s, x) => s + x.rank, 0) / a.length).toFixed(2) : null);
+  const between = (x, a, b) => x.day >= a && x.day <= b;
+  const y = d.find((x) => x.day === add(td, -1)), w = d.filter((x) => between(x, add(td, -7), add(td, -1))), pw = d.filter((x) => between(x, add(td, -14), add(td, -8)));
+  const m30 = d.filter((x) => between(x, add(td, -30), add(td, -1)));
+  const set = new Set(d.map((x) => x.day)); let streak = 0;
+  if (set.has(td) || set.has(add(td, -1))) { let c = set.has(td) ? td : add(td, -1); while (set.has(c)) { streak++; c = add(c, -1); } }
+  const mAgo = (() => { const x = parse(td); x.setMonth(x.getMonth() - 1); return iso(x); })(), yAgo = add(td, -365);
+  const evening = new Set(journal.filter((j) => j.kind === "evening").map((j) => j.day));
+  const iso8 = (s) => { const g = parse(s).getDay(); return g === 0 ? 7 : g; };
+  const by = (arr, key) => arr.reduce((m, x) => ((m[key(x)] ||= []).push(x), m), {});
+  const d90 = d.filter((x) => x.day >= add(td, -90)), d60 = d.filter((x) => x.day >= add(td, -60));
+  const wd = Object.entries(by(d90, (x) => iso8(x.day))).filter(([, a]) => a.length >= 3).map(([k, a]) => ({ dow: +k, avg: avg(a), n: a.length })).sort((a, b) => a.dow - b.dow);
+  const md = Object.entries(by(d90.filter((x) => x.mood), (x) => x.mood)).filter(([, a]) => a.length >= 2).map(([k, a]) => ({ mood: k, avg: avg(a), n: a.length })).sort((a, b) => b.avg - a.avg);
+  const jw = d60.filter((x) => evening.has(x.day)), jo = d60.filter((x) => !evening.has(x.day));
+  const done = (a, b) => tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) >= a && iso(new Date(x.done_at)) < b).length;
+  const sorted = [...w].sort((a, b) => b.rank - a.rank || b.day.localeCompare(a.day)), low = [...w].sort((a, b) => a.rank - b.rank || b.day.localeCompare(a.day));
+  const moods = Object.fromEntries(Object.entries(by(w.filter((x) => x.mood), (x) => x.mood)).map(([k, a]) => [k, a.length]));
+  return {
+    daily: { yesterday: y ? { rank: y.rank, mood: y.mood, note: y.note } : null, avg30: avg(m30), n30: m30.length, avg_all: avg(d), n_all: d.length, streak,
+      tasks_today: tasks.filter((x) => x.status === "open" && (x.due_date === td || (x.scheduled_start && iso(new Date(x.scheduled_start)) === td))).length,
+      overdue: tasks.filter((x) => x.status === "open" && x.due_date && x.due_date < td).length,
+      on_this_day: d.filter((x) => x.day === mAgo || x.day === yAgo).map((x) => ({ day: x.day, rank: x.rank, note: x.note })) },
+    weekly: { avg: avg(w), n: w.length, prev_avg: avg(pw), prev_n: pw.length, good_days: w.filter((x) => x.rank >= 6).length,
+      best: sorted[0] ? { day: sorted[0].day, rank: sorted[0].rank, note: sorted[0].note } : null, low: low[0] ? { day: low[0].day, rank: low[0].rank, note: low[0].note } : null,
+      moods: Object.keys(moods).length ? moods : null, journal_days: [...evening].filter((x) => x >= add(td, -7) && x <= add(td, -1)).length,
+      tasks_done: done(add(td, -7), td), tasks_done_prev: done(add(td, -14), add(td, -7)) },
+    patterns: { weekday: wd.length ? wd : null, mood: md.length ? md : null,
+      journal: { with: avg(jw), without: avg(jo), n_with: jw.length, n_without: jo.length }, journal_total: evening.size },
+  };
+}
+function enterSample() {
+  if (S.sample) return;
+  S.real = { days: S.days, journal: S.journal, tasks: S.tasks, ins: S.ins };
+  Object.assign(S, sampleData()); S.ins = computeInsights(S.days, S.journal, S.tasks); S.sample = true;
+}
+function exitSample() {
+  if (!S.sample) return;
+  Object.assign(S, S.real); S.real = null; S.sample = false;
+}
+const sampleRefresh = () => { S.ins = computeInsights(S.days, S.journal, S.tasks); toast(t("sampleNote")); render(); };
+
 // ---------- tutorial ----------
 const TOUR = [
   { v: "today" }, { v: "today", sel: ".ranks", alt: ".week" }, { v: "today", sel: "#newTask" },
   { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".heat" },
   { v: "insights", sel: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
 ];
-function startTour(i = 0) { S.tour = i; S.view = TOUR[i].v; render(); window.scrollTo(0, 0); }
+function startTour(i = 0) { enterSample(); S.tour = i; S.view = TOUR[i].v; render(); window.scrollTo(0, 0); }
 function drawTour() {
   document.querySelectorAll(".tour-hi").forEach((e) => e.classList.remove("tour-hi"));
   let card = $("#tour");
@@ -527,7 +608,7 @@ function drawTour() {
   if (el) { el.classList.add("tour-hi"); setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }
 }
 async function endTour() {
-  S.tour = null; S.view = "today"; render(); window.scrollTo(0, 0);
+  exitSample(); S.tour = null; S.view = "today"; render(); window.scrollTo(0, 0);
   if (!S.settings.tutorial_done_at) await sb.from("settings").update({ tutorial_done_at: new Date().toISOString() }).eq("user_id", S.user.id).then(({ data }) => {});
   S.settings.tutorial_done_at = S.settings.tutorial_done_at || new Date().toISOString();
 }
@@ -573,6 +654,8 @@ document.addEventListener("click", async (e) => {
   if (act === "pushOff") { disablePush(); return; }
   if (act === "pushTest") { testPush(); return; }
   if (act === "pushFlag") { saveSettings({ [d.k]: el.checked }); return; }
+  if (act === "sampleSee") { enterSample(); S.view = "today"; render(); window.scrollTo(0, 0); return; }
+  if (act === "sampleExit") { exitSample(); render(); return; }
   if (act === "tourStep") { startTour(+d.i); return; }
   if (act === "tourEnd") { endTour(); return; }
   if (act === "replayTour") { startTour(0); return; }
