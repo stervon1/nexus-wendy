@@ -199,3 +199,11 @@ h1 .help { width: 21px; height: 21px; font-size: 12px; }
 .sheet .helpbody { font-size: 15.5px; }
 .guide { display: grid; gap: 12px; }
 @media (min-width: 720px) { .guide { grid-template-columns: 1fr 1fr; } }
+
+/* Editable mood chips */
+.chip.editable { display: inline-flex; align-items: center; gap: 6px; cursor: default; padding-right: 6px; }
+.chip .x { border: 0; background: color-mix(in srgb, var(--bg) 30%, transparent); color: inherit; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; }
+:root[data-accent="blue"] { --accent: #2A72C2; --on-accent: #FFFFFF; }
+:root[data-accent="violet"] { --accent: #6352CF; --on-accent: #FFFFFF; }
+:root[data-theme="midnight"][data-accent="blue"] { --accent: #6CB8FF; --on-accent: #04182B; }
+:root[data-theme="midnight"][data-accent="violet"] { --accent: #8B7CF6; --on-accent: #FFFFFF; }

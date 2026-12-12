@@ -32,7 +32,7 @@ const T = {
     tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
     sampleBanner: "Example data. Nothing you do here is saved.", sampleExit: "Exit examples", sampleSee: "See examples", sampleNote: "Example only, not saved.",
     tour: [
-      ["Hi Wendy! 👋", "A quick tour, about 1 minute. Tap ⓘ on any card later if you forget what it does. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
+      ["{hi}", "A quick tour, about 1 minute. Tap ⓘ on any card later if you forget what it does. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
       ["Rate yesterday", "Every morning, give yesterday a score from 1 to 9. 5 is an ordinary day: higher was better, lower was harder. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
       ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
@@ -53,7 +53,10 @@ const T = {
     howBody: "Your usual is your average rating over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are pulled toward your usual first (3 ordinary days are blended in), so a few lucky days can't make a big claim. Only differences of 0.3 or more show up, and each row says how many days it's based on. It shows a pattern, not proof of what caused it.",
     habitsTitle: "Habits", habitsToggle: "Track habits", habitsNote: "Optional. Pick things to tap in your check-in. After a few weeks, Insights shows how your days change with each one.",
     habitAdd: "Add", habitNamePh: "Something to track", habitSuggest: "Ideas", habitRemove: "Remove", pushWeekly: "Sunday: weekly recap",
-    habitSugs: [["📚", "Studied"], ["🏥", "Clinic shift"], ["🐱", "Time with Salmon"], ["🏃", "Exercised"], ["☕", "Café time"], ["📞", "Called family"], ["👯", "Saw friends"], ["😴", "Slept 7h+"], ["📵", "Less phone"]],
+    habitSugs: [["📚", "Studied"], ["💼", "Worked"], ["🏃", "Exercised"], ["🧘", "Stretched or yoga"], ["☕", "Café time"], ["📞", "Called family or friends"], ["👯", "Saw friends"], ["😴", "Slept 7h+"], ["📵", "Less phone"]],
+    namePh: "Your name", greetLbl: "Greeting", greetPh: "Automatic (good morning, good evening…)",
+    moodsTitle: "Moods", moodsNote: "The moods you pick from in your check-in. Add your own or remove any. Past days keep the mood they had.",
+    moodNamePh: "New mood", moodReset: "Back to the default moods", personalize: "Personalize",
     remindNote: "Times are in your phone's time zone.", notif: "Reminders", notifOn: "Turn on reminders", notifOff: "Turn off on this device",
     notifTest: "Send a test", notifSent: "Sent. Check your notifications.", notifNone: "No device is signed up yet.",
     notifDenied: "Notifications are blocked. Allow them for this site in your browser settings, then try again.",
@@ -99,7 +102,7 @@ const T = {
     tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
     sampleBanner: "예시 데이터예요. 여기서 한 건 저장되지 않아요.", sampleExit: "예시 나가기", sampleSee: "예시 보기", sampleNote: "예시라서 저장되지 않아요.",
     tour: [
-      ["누나, 안녕하세요! 👋", "1분 정도 같이 둘러볼게요. 나중에 헷갈리면 카드마다 있는 ⓘ를 누르면 돼요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
+      ["{hi}", "1분 정도 같이 둘러볼게요. 나중에 헷갈리면 카드마다 있는 ⓘ를 누르면 돼요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
       ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날이고, 높을수록 좋은 날, 낮을수록 힘든 날이에요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
       ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
@@ -120,7 +123,10 @@ const T = {
     howBody: "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평소 쪽으로 당겨요 (평범한 날 3일을 섞어요). 그래서 운 좋은 며칠만으로 큰 결론이 나오지 않아요. 0.3 이상 차이만 보여주고, 몇 일을 기준으로 했는지도 같이 보여줘요. 원인이 아니라 패턴이에요.",
     habitsTitle: "습관", habitsToggle: "습관 기록하기", habitsNote: "선택 사항이에요. 체크인에서 누를 항목을 골라요. 몇 주 지나면 인사이트에서 각 습관에 따라 하루가 어떻게 달라지는지 보여줘요.",
     habitAdd: "추가", habitNamePh: "기록할 것", habitSuggest: "추천", habitRemove: "삭제", pushWeekly: "일요일: 주간 정리",
-    habitSugs: [["📚", "공부"], ["🏥", "병원 근무"], ["🐱", "Salmon이랑 시간"], ["🏃", "운동"], ["☕", "카페"], ["📞", "가족과 통화"], ["👯", "친구 만남"], ["😴", "7시간 이상 수면"], ["📵", "휴대폰 덜 보기"]],
+    habitSugs: [["📚", "공부"], ["💼", "일"], ["🏃", "운동"], ["🧘", "스트레칭·요가"], ["☕", "카페"], ["📞", "가족·친구와 통화"], ["👯", "친구 만남"], ["😴", "7시간 이상 수면"], ["📵", "휴대폰 덜 보기"]],
+    namePh: "이름", greetLbl: "인사말", greetPh: "자동 (좋은 아침이에요, 좋은 저녁이에요…)",
+    moodsTitle: "기분", moodsNote: "체크인에서 고르는 기분 목록이에요. 직접 추가하거나 지울 수 있어요. 지난 날의 기분은 그대로 남아요.",
+    moodNamePh: "새 기분", moodReset: "기본 기분으로 되돌리기", personalize: "내 스타일로",
     remindNote: "휴대폰 시간대 기준이에요.", notif: "알림", notifOn: "알림 켜기", notifOff: "이 기기에서 알림 끄기",
     notifTest: "테스트 알림 보내기", notifSent: "보냈어요. 알림을 확인해 보세요.", notifNone: "아직 등록된 기기가 없어요.",
     notifDenied: "알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시 해 주세요.",
@@ -149,16 +155,15 @@ const T = {
 const PROMPTS = {
   en: ["What made today feel like today?", "What are you grateful for right now?", "What drained you, and what refilled you?",
     "What did you learn about yourself today?", "What would you do differently?", "Who made your day better?",
-    "What are you looking forward to tomorrow?", "What small win deserves credit?", "What is still on your mind?",
-    "What did you learn today, at the clinic or in your studies?", "What's one step you took toward vet school this week?", "What did Salmon do today that made you smile?",
-    "What felt like home today?", "Which animal or case stuck with you today, and why?", "What would you tell yourself from a year ago?"],
+    "What are you looking forward to tomorrow?", "What small win deserves credit?", "What is still on your mind?"],
   ko: ["오늘을 오늘답게 만든 건 뭐였어요?", "지금 감사한 건 뭐예요?", "무엇이 지치게 했고, 무엇이 힘이 됐어요?",
     "오늘 나에 대해 새로 안 건?", "다시 한다면 다르게 하고 싶은 건?", "누가 하루를 더 좋게 만들어 줬어요?",
-    "내일 기대되는 건 뭐예요?", "칭찬받아야 할 작은 성공은?", "아직 마음에 남아 있는 건?",
-    "오늘 병원이나 공부에서 새로 배운 건?", "이번 주 수의대를 향해 한 걸음 나아간 게 있다면?", "오늘 Salmon 때문에 웃은 순간은?",
-    "오늘 집처럼 편안했던 순간은?", "오늘 기억에 남는 동물이나 케이스는? 왜요?", "1년 전의 나에게 해 주고 싶은 말은?"],
+    "내일 기대되는 건 뭐예요?", "칭찬받아야 할 작은 성공은?", "아직 마음에 남아 있는 건?"],
 };
 const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
+const DEFAULT_MOODS = [["great", "😄"], ["good", "🙂"], ["calm", "😌"], ["tired", "😴"], ["stressed", "😣"], ["sad", "😢"]].map(([key, emoji]) => ({ key, emoji, label: null }));
+const moodsList = () => (Array.isArray(S.settings?.moods) && S.settings.moods.length ? S.settings.moods : DEFAULT_MOODS);
+const moodLabel = (m) => m.label || t("moods")[MOOD_KEYS.indexOf(m.key)] || m.key;
 
 // ---------- state ----------
 const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null, tour: null, habits: [] };
@@ -199,7 +204,7 @@ function applyTheme() {
   let th = localStorage.getItem("nw.theme") || "auto";
   if (th === "auto") th = matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "paper";
   document.documentElement.dataset.theme = th;
-  document.documentElement.dataset.accent = localStorage.getItem("nw.accent") || "salmon";
+  document.documentElement.dataset.accent = localStorage.getItem("nw.accent") || "pink";
   document.documentElement.lang = lang();
 }
 
@@ -375,7 +380,7 @@ async function saveSettings(patch) {
 
 
 // ---------- help (every section explained, EN/KO) ----------
-const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "reminders", "examples", "privacy"];
+const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "personalize", "reminders", "examples", "privacy"];
 const HELP = {
   en: {
     today: ["Today", "Your home screen. Rate yesterday if you haven't yet, see what's planned, check off tasks, and write tonight's reflection. Everything here also has its own tab."],
@@ -387,12 +392,12 @@ const HELP = {
     days: ["Days", "Every day you rate becomes a colored square: orange and red were harder days, blue and green were good ones, gold is a 9. Tap any square to see or change that day."],
     insights: ["Insights", "The tiles sum up your last 7 days. Patterns compare groups of days with your usual: a bar to the right (in your accent color) means those days tend to run higher, a blue bar to the left means lower. It's simple math on your own ratings. There's no AI, and nothing reads your journal text."],
     patterns: ["How patterns are calculated", "Your usual is your average over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are blended with 3 ordinary days first, so a few lucky days can't make a big claim. Only differences of 0.3 or more appear, with the number of days behind each one. A pattern isn't proof of cause. It's a nudge to notice."],
-    habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, time with Salmon…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
+    habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, seeing friends…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
+    personalize: ["Make it yours", "Set your name and how the app greets you, the language, light or dark, the accent color, and the moods and habits you choose from. Changes apply right away and never change past entries."],
     reminders: ["Reminders", "Turn them on once on each device. Morning: a nudge to rate yesterday, skipped if you already did. Evening: a nudge to journal, skipped if you already wrote. Sunday 7 PM: your week in one look. Times follow your phone's time zone."],
     examples: ["Examples", "Shows how the app looks after a couple of months of use, with made-up days. Nothing you tap in examples is saved, and your real data comes right back when you exit."],
     privacy: ["Your privacy", "In the app, only your account can see your entries. Sterling built the app and runs the database, so technically he could see the data. He won't. Changing your password in Settings makes sure only you can sign in."],
     guide: "How NEXUS works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
-    madeFor: "Made for Wendy by Sterling 🐟",
   },
   ko: {
     today: ["오늘", "홈 화면이에요. 어제 점수를 아직 안 매겼다면 여기서 매기고, 오늘 계획을 보고, 할 일을 체크하고, 저녁 회고를 써요. 여기 있는 건 각자 탭에도 있어요."],
@@ -404,16 +409,17 @@ const HELP = {
     days: ["하루", "점수 매긴 날은 색깔 칸이 돼요. 주황색과 빨간색은 힘들었던 날, 파란색과 초록색은 좋은 날, 금색은 9점이에요. 칸을 누르면 그날을 보거나 고칠 수 있어요."],
     insights: ["인사이트", "위의 칸들은 지난 7일 요약이에요. 패턴은 어떤 날들을 평소와 비교해요. 오른쪽 막대(강조색)는 그런 날이 평소보다 높은 편, 왼쪽 파란색 막대는 낮은 편이라는 뜻이에요. 본인 점수로 하는 간단한 계산이에요. AI는 없고, 일기 내용은 아무것도 읽지 않아요."],
     patterns: ["패턴은 어떻게 계산하나요", "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평범한 날 3일을 섞어서, 운 좋은 며칠만으로 큰 결론이 나오지 않게 해요. 0.3 이상 차이만, 몇 일을 기준으로 했는지와 함께 보여줘요. 패턴은 원인의 증거가 아니라 한번 눈여겨보라는 신호예요."],
-    habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, Salmon이랑 시간…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
+    habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, 친구 만남…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
+    personalize: ["내 스타일로", "이름과 인사말, 언어, 밝은/어두운 테마, 강조색, 그리고 고를 기분과 습관을 정할 수 있어요. 바로 적용되고, 지난 기록은 바뀌지 않아요."],
     reminders: ["알림", "기기마다 한 번씩 켜요. 아침: 어제 점수 알림 (이미 했으면 안 와요). 저녁: 일기 알림 (이미 썼으면 안 와요). 일요일 저녁 7시: 한 주 요약. 시간은 휴대폰 시간대를 따라요."],
     examples: ["예시", "두어 달 쓰고 나면 앱이 어떻게 보이는지, 만들어 낸 날들로 보여줘요. 예시에서 누른 건 저장되지 않고, 나가면 진짜 기록이 그대로 돌아와요."],
     privacy: ["개인정보", "앱 안에서는 본인 계정만 기록을 볼 수 있어요. 앱을 만든 Sterling이 데이터베이스를 관리해서 기술적으로는 볼 수 있지만, 보지 않을 거예요. 설정에서 비밀번호를 바꾸면 본인만 로그인할 수 있어요."],
     guide: "앱 사용 설명서", guideIntro: "앱의 모든 기능을 하나씩 설명해요. 어디서든 ⓘ를 누르면 같은 설명을 볼 수 있어요.", back: "뒤로",
-    madeFor: "Sterling이 Wendy를 위해 만들었어요 🐟",
   },
 };
 const H = (k) => HELP[lang()][k] ?? HELP.en[k];
 function greet() {
+  if (S.settings?.greeting) return esc(S.settings.greeting);
   const h = new Date().getHours(), n = S.settings?.display_name, ko = lang() === "ko";
   const g = ko ? (h < 5 ? "아직 안 잤어요?" : h < 12 ? "좋은 아침이에요" : h < 17 ? "좋은 오후예요" : "좋은 저녁이에요")
     : (h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
@@ -430,8 +436,7 @@ function sheetHelp(k) {
 function vGuide() {
   return `${head(esc(H("guide")), null, `<button class="btn ghost small" data-act="go" data-v="settings">${esc(H("back"))}</button>`)}
     <div class="small muted">${esc(H("guideIntro"))}</div>
-    <div class="guide">${HELP_ORDER.map((k) => `<section class="card"><h2>${esc(H(k)[0])}</h2><div class="helpbody">${esc(H(k)[1])}</div></section>`).join("")}</div>
-    <div class="small muted" style="text-align:center;margin-top:8px">${esc(H("madeFor"))}</div>`;
+    <div class="guide">${HELP_ORDER.map((k) => `<section class="card"><h2>${esc(H(k)[0])}</h2><div class="helpbody">${esc(H(k)[1])}</div></section>`).join("")}</div>`;
 }
 
 // ---------- views ----------
@@ -463,7 +468,7 @@ function rankPicker(day, sel) {
     `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}">${r}</button>`).join("")}</div>`;
 }
 function moodChips(day, sel) {
-  return `<div class="chips">${MOOD_KEYS.map((m, i) => `<button class="chip ${sel === m ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${m}">${t("moods")[i]}</button>`).join("")}</div>`;
+  return `<div class="chips">${moodsList().map((m) => `<button class="chip ${sel === m.key ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${esc(m.key)}">${esc(m.emoji || "")} ${esc(moodLabel(m))}</button>`).join("")}</div>`;
 }
 const habitsOn = () => S.sample || S.settings?.habits_enabled;
 const activeHabits = () => (S.habits || []).filter((h) => h.active);
@@ -535,7 +540,7 @@ function weekStrip() {
 
 // ---------- insights ----------
 const insLine = (txt, color) => `<div class="insl"${color ? ` style="border-color:${color}"` : ""}>${txt}</div>`;
-const moodName = (m) => t("moods")[MOOD_KEYS.indexOf(m)] ?? m;
+const moodName = (k) => { const m = [...moodsList(), ...DEFAULT_MOODS].find((x) => x.key === k); return m ? moodLabel(m) : k; };
 const sgn = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±") + Math.abs(x).toFixed(1);
 const LIFT_MIN = 0.3; // smaller differences are noise on a 1 to 9 scale
 function dailyInsights() {
@@ -634,15 +639,16 @@ function vDays() {
       <span class="muted small">${fmtDay(d.day)}</span><span>${esc(d.note || "")}${d.mood ? ` <span class="muted small">· ${t("moods")[MOOD_KEYS.indexOf(d.mood)] ?? ""}</span>` : ""}</span><b style="color:${rankColor(d.rank)}">${d.rank ?? ""}</b></div>`).join("") || `<div class="empty">${t("notRanked")}</div>`}</div></section></div></div>`;
 }
 function vSettings() {
-  const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "salmon";
+  const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "pink";
   const chosen = st.calendars?.length ? st.calendars : S.cals.filter((c) => c.primary || c.selected).map((c) => c.id);
   return `${head(t("settings"), null, `<button class="btn ghost small" data-act="guide">${esc(H("guide"))}</button>`)}<div class="panes"><div class="col"><section class="card stack">
-    <label class="f">${t("name")}<input type="text" id="setName" value="${esc(st.display_name)}" placeholder="Wendy"></label>
+    <label class="f">${t("name")}<input type="text" id="setName" value="${esc(st.display_name)}" placeholder="${t("namePh")}"></label>
+    <label class="f">${t("greetLbl")}<input type="text" id="setGreet" value="${esc(st.greeting)}" placeholder="${t("greetPh")}" maxlength="60"></label>
     <label class="f">${t("language")}<div class="chips">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${st.language === v ? "on" : ""}" data-act="lang" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("theme")}<div class="chips">${[["auto", t("auto")], ["paper", t("light")], ["midnight", t("dark")]].map(([v, l]) => `<button class="chip ${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></label>
-    <label class="f">${t("accent")}<div class="chips">${[["salmon", "#E07A5F", "🐟"], ["pink", "#D2557A", ""], ["mint", "#0C9469", ""]].map(([v, c, e]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${c}">● ${e}</button>`).join("")}</div></label>
+    <label class="f">${t("accent")}<div class="chips">${[["pink", "#D2557A"], ["salmon", "#D9694C"], ["mint", "#0C9469"], ["blue", "#2A72C2"], ["violet", "#6352CF"]].map(([v, c]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${c}" aria-label="${v}">●</button>`).join("")}</div></label>
     <button class="btn" data-act="saveSettings">${t("save")}</button></section>
-    ${habitsCard()}</div>
+    ${moodsCard()}${habitsCard()}</div>
     <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>Google Calendar</h2>
       ${localStorage.getItem("nw.gconnected") ? `<div class="small" style="color:var(--accent);font-weight:600">${t("gConnected")}</div>
         ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
@@ -653,10 +659,18 @@ function vSettings() {
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
       <button class="btn ghost" data-act="sampleSee">${t("sampleSee")}</button>
       <button class="btn ghost" data-act="guide">${esc(H("guide"))}</button>
-      <button class="btn ghost" data-act="signout">${t("signout")}</button></section>
-      <div class="small muted" style="text-align:center">${esc(H("madeFor"))}</div></div></div>`;
+      <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
 }
 
+function moodsCard() {
+  const ms = moodsList(), custom = Array.isArray(S.settings?.moods) && S.settings.moods.length;
+  return `<section class="card stack">${hh(t("moodsTitle"), "personalize")}
+    <div class="small muted">${t("moodsNote")}</div>
+    <div class="chips">${ms.map((m) => `<span class="chip on editable">${esc(m.emoji || "")} ${esc(moodLabel(m))}<button class="x" data-act="moodDel" data-k="${esc(m.key)}" aria-label="${t("habitRemove")}">×</button></span>`).join("")}</div>
+    <div class="addrow" style="grid-template-columns:64px 1fr auto"><input type="text" id="moodEmoji" placeholder="🙂" maxlength="4" style="text-align:center"><input type="text" id="moodName" placeholder="${t("moodNamePh")}" maxlength="24"><button class="btn" data-act="moodAdd">${t("habitAdd")}</button></div>
+    ${custom ? `<button class="link small" data-act="moodReset" style="justify-self:start">${t("moodReset")}</button>` : ""}
+  </section>`;
+}
 function habitsCard() {
   const on = habitsOn(), hs = activeHabits(), names = new Set(hs.map((h) => h.name));
   return `<section class="card stack">${hh(t("habitsTitle"), "habits")}
@@ -720,11 +734,11 @@ function notifCard() {
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function sampleData() {
   const r = rng(7), ko = lang() === "ko", td = today(), pick = (a) => a[Math.floor(r() * a.length)];
-  const notes = ko ? ["친구랑 카페", "공부 오래 한 날", "강변 산책", "Salmon이랑 뒹굴뒹굴", "모의고사 끝!", "집에서 조용한 하루", "맛있는 저녁 외식", "병원이 정신없이 바빴어요", "어려운 케이스 잘 끝남", "엄마랑 영상통화"]
-    : ["Café with a friend", "Long study day", "Walk by the river", "Lazy day with Salmon", "Finished a practice exam!", "Quiet day at home", "Dinner out", "Hectic day at the clinic", "A tough case went well", "Video call with mom"];
+  const notes = ko ? ["친구랑 카페", "공부 오래 한 날", "강변 산책", "집에서 뒹굴뒹굴", "큰 일 하나 끝!", "조용한 하루", "맛있는 저녁 외식", "정신없이 바쁜 날", "운동 잘 됨", "가족이랑 오래 통화"]
+    : ["Café with a friend", "Long study day", "Walk by the river", "Lazy day at home", "Finished a big task!", "Quiet day", "Dinner out", "Hectic busy day", "Good workout", "Long call with family"];
   const bodies = ko ? ["오늘은 생각보다 잘 버텼다. 공부한 만큼 조금씩 쌓이는 느낌.", "피곤했지만 산책하고 나니 머리가 맑아졌다.", "친구랑 얘기하니까 마음이 가벼워졌다. 자주 연락해야지.", "계획한 걸 다 못 했지만 괜찮다. 내일 다시."]
     : ["Held up better than I expected today. The studying is slowly adding up.", "Tired, but the walk cleared my head.", "Talking with a friend made everything feel lighter. Should call more often.", "Didn't finish everything I planned, and that's okay. Tomorrow again."];
-  const habits = (ko ? [["📚", "공부"], ["🏃", "운동"], ["🐱", "Salmon이랑 시간"]] : [["📚", "Studied"], ["🏃", "Exercised"], ["🐱", "Time with Salmon"]])
+  const habits = (ko ? [["📚", "공부"], ["🏃", "운동"], ["👯", "친구 만남"]] : [["📚", "Studied"], ["🏃", "Exercised"], ["👯", "Saw friends"]])
     .map(([emoji, name], i) => ({ id: "sh" + i, name, emoji, active: true, created_at: add(td, -85) }));
   const days = [], journal = [];
   for (let i = 2; i <= 80; i++) {
@@ -740,9 +754,9 @@ function sampleData() {
   }
   const at = (d, h) => new Date(`${d}T${h}:00`).toISOString();
   const tasks = [
-    { id: "st1", title: ko ? "CT 수의사에게 이메일 보내기" : "Email the CT vet", due_date: td, status: "open", sort_order: 1 },
-    { id: "st2", title: ko ? "모의고사 3과목" : "Practice exam, section 3", due_date: add(td, 1), scheduled_start: at(add(td, 1), "15:00"), scheduled_end: at(add(td, 1), "17:00"), status: "open", sort_order: 2 },
-    { id: "st3", title: ko ? "Salmon 사료 사기" : "Buy Salmon's food", due_date: add(td, -1), status: "open", sort_order: 3 },
+    { id: "st1", title: ko ? "이메일 답장하기" : "Reply to emails", due_date: td, status: "open", sort_order: 1 },
+    { id: "st2", title: ko ? "공부 시간" : "Study session", due_date: add(td, 1), scheduled_start: at(add(td, 1), "15:00"), scheduled_end: at(add(td, 1), "17:00"), status: "open", sort_order: 2 },
+    { id: "st3", title: ko ? "장보기" : "Grocery run", due_date: add(td, -1), status: "open", sort_order: 3 },
     { id: "st4", title: ko ? "도서관 책 반납" : "Return library books", status: "done", done_at: new Date().toISOString(), sort_order: 4 },
     { id: "st5", title: ko ? "요가" : "Yoga", due_date: add(td, 3), scheduled_start: at(add(td, 3), "18:30"), scheduled_end: at(add(td, 3), "19:30"), status: "open", sort_order: 5 },
   ];
@@ -811,7 +825,8 @@ function drawTour() {
   document.querySelectorAll(".tour-hi").forEach((e) => e.classList.remove("tour-hi"));
   let card = $("#tour");
   if (S.tour == null) { card?.remove(); document.body.classList.remove("touring"); return; }
-  const i = S.tour, st = TOUR[i], [title, body] = t("tour")[i], last = i === TOUR.length - 1;
+  const i = S.tour, st = TOUR[i], [rawTitle, body] = t("tour")[i], last = i === TOUR.length - 1;
+  const nm = S.settings?.display_name, title = rawTitle === "{hi}" ? (lang() === "ko" ? `${nm ? nm + ", " : ""}안녕하세요! 👋` : `Hi${nm ? " " + nm : ""}! 👋`) : rawTitle;
   if (!card) { card = document.createElement("div"); card.id = "tour"; card.className = "tour"; document.body.append(card); }
   document.body.classList.add("touring");
   card.innerHTML = `<div class="spread small muted"><span>${i + 1} / ${TOUR.length}</span>${last ? "" : `<button class="link small" data-act="tourEnd">${t("tourSkip")}</button>`}</div>
@@ -865,6 +880,9 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
   if (act === "help") { sheetHelp(d.k); return; }
+  if (act === "moodAdd") { const label = $("#moodName").value.trim(); if (!label) return; saveSettings({ moods: [...moodsList(), { key: "m" + Date.now().toString(36), emoji: $("#moodEmoji").value.trim() || null, label }] }); return; }
+  if (act === "moodDel") { const left = moodsList().filter((m) => m.key !== d.k); if (!left.length) return; saveSettings({ moods: left }); return; }
+  if (act === "moodReset") { saveSettings({ moods: null }); return; }
   if (act === "guide") { closeSheet(); S.view = "guide"; render(); window.scrollTo(0, 0); return; }
   if (act === "habit") { toggleHabit(d.day, d.h); return; }
   if (act === "habitsToggle") { saveSettings({ habits_enabled: el.checked }); return; }
@@ -903,7 +921,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "accent") { localStorage.setItem("nw.accent", d.v); applyTheme(); render(); }
   else if (act === "saveSettings") {
     const cals = [...document.querySelectorAll("[data-cal]")].filter((c) => c.checked).map((c) => c.dataset.cal);
-    await saveSettings({ display_name: $("#setName").value.trim() || null, checkin_reminder: $("#setCk")?.value || null, journal_reminder: $("#setJr")?.value || null, ...(cals.length ? { calendars: cals } : {}) });
+    await saveSettings({ display_name: $("#setName").value.trim() || null, greeting: $("#setGreet")?.value.trim() || null, checkin_reminder: $("#setCk")?.value || null, journal_reminder: $("#setJr")?.value || null, ...(cals.length ? { calendars: cals } : {}) });
     toast(t("saved")); if (cals.length) loadCalendar();
   }
   else if (act === "changePw") {
