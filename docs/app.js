@@ -969,7 +969,6 @@ function authScreen() {
     <input type="text" id="authEmail" placeholder="${t("emailPh")}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <input type="password" id="authPw" placeholder="${t("password")}" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px">
     <button class="btn wide" data-act="pwLogin">${t("signInBtn")}</button>
-    <button class="link small" data-act="magic">${t("magicInstead")}</button>
     ${LOCAL ? `<div class="or">localhost</div><button class="btn ghost wide" data-act="devLogin">Test login (seeded test user)</button>` : ""}
     <div class="row" style="justify-content:center">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${lang() === v ? "on" : ""}" data-act="authLang" data-v="${v}">${l}</button>`).join("")}</div></div>`;
 }
