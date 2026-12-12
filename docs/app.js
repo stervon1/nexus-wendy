@@ -33,7 +33,7 @@ const T = {
     sampleBanner: "Example data. Nothing you do here is saved.", sampleExit: "Exit examples", sampleSee: "See examples", sampleNote: "Example only, not saved.",
     tour: [
       ["{hi}", "A quick tour, about 1 minute. Tap ⓘ on any card later if you forget what it does. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
-      ["Rate yesterday", "Every morning, give yesterday a score from 1 to 9. 5 is an ordinary day: higher was better, lower was harder. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
+      ["Rate yesterday", "Every morning, give yesterday a score from 1 (Awful) to 9 (Great). 5 is Average and 6 (Above Average) or higher counts as a good day. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
       ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
       ["Evening journal", "After 5 PM a question appears on Today. Write a few lines about your day, or tap Another question. Weekly review sums up your whole week."],
@@ -42,7 +42,7 @@ const T = {
       ["Make it yours", "Turn on reminders and (if you want) habits, switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
       ["You're ready!", "Start by rating yesterday. 화이팅!"],
     ],
-    scaleLow: "hard day", scaleMid: "ordinary", scaleHigh: "best day", habits: "Habits", allDay: "All day", seeAll: "See all",
+    rankLabels: ["", "Awful", "Very Bad", "Bad", "Below Average", "Average", "Above Average", "Good", "Very Good", "Great"], habits: "Habits", allDay: "All day", seeAll: "See all",
     gExpired: "Google Calendar access expired.", gConnect: "Connect Google Calendar", gConnected: "Google Calendar connected", gDisconnect: "Disconnect",
     gNote: "Optional. Your Google events show up in Plan, and tasks you schedule here get added to your Google Calendar. Nothing already in the app gets replaced.",
     tWeekAvg: "This week", tDays: (n) => `${n} day${n === 1 ? "" : "s"} logged`, vsLast: "vs last week", tGood: "Good days", tGoodSub: "rated 6 or higher",
@@ -103,7 +103,7 @@ const T = {
     sampleBanner: "예시 데이터예요. 여기서 한 건 저장되지 않아요.", sampleExit: "예시 나가기", sampleSee: "예시 보기", sampleNote: "예시라서 저장되지 않아요.",
     tour: [
       ["{hi}", "1분 정도 같이 둘러볼게요. 나중에 헷갈리면 카드마다 있는 ⓘ를 누르면 돼요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
-      ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날이고, 높을수록 좋은 날, 낮을수록 힘든 날이에요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
+      ["어제 점수 매기기", "매일 아침 어제 하루를 1(최악)부터 9(최고)까지 점수 매겨요. 5는 평균이고, 6(평균 이상)부터 좋은 날로 쳐요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
       ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
       ["저녁 일기", "오후 5시 이후에 오늘 화면에 질문이 나와요. 하루에 대해 몇 줄 쓰거나 \"다른 질문\"을 눌러요. 주간 회고는 한 주를 정리해 줘요."],
@@ -112,7 +112,7 @@ const T = {
       ["내 스타일로", "알림 켜기, 원하면 습관 기록, 언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
       ["준비 끝!", "어제 점수부터 매겨볼까요? 화이팅!"],
     ],
-    scaleLow: "힘든 날", scaleMid: "평범", scaleHigh: "최고의 날", habits: "습관", allDay: "종일", seeAll: "전체 보기",
+    rankLabels: ["", "최악", "아주 나쁨", "나쁨", "평균 이하", "평균", "평균 이상", "좋음", "아주 좋음", "최고"], habits: "습관", allDay: "종일", seeAll: "전체 보기",
     gExpired: "Google 캘린더 접근이 만료됐어요.", gConnect: "Google 캘린더 연결", gConnected: "Google 캘린더 연결됨", gDisconnect: "연결 해제",
     gNote: "선택 사항이에요. Google 일정이 계획에 보이고, 여기서 잡은 할 일은 Google 캘린더에 추가돼요. 앱에 있는 건 하나도 덮어쓰지 않아요.",
     tWeekAvg: "이번 주", tDays: (n) => `${n}일 기록`, vsLast: "지난주 대비", tGood: "좋은 날", tGoodSub: "6점 이상",
@@ -384,7 +384,7 @@ const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "d
 const HELP = {
   en: {
     today: ["Today", "Your home screen. Rate yesterday if you haven't yet, see what's planned, check off tasks, and write tonight's reflection. Everything here also has its own tab."],
-    checkin: ["Rating a day", "Each morning, rate yesterday from 1 to 9. 5 is an ordinary day, 6 and up is a good day, and below 5 was a harder one. There's no wrong answer: it's your gut feeling about the whole day. Add a mood, any habits and one line so future you remembers what happened. You can change any day later from the Days tab."],
+    checkin: ["Rating a day", "Each morning, rate yesterday from 1 to 9: 1 Awful, 2 Very Bad, 3 Bad, 4 Below Average, 5 Average, 6 Above Average, 7 Good, 8 Very Good, 9 Great. 6 and up counts as a good day. There's no wrong answer: it's your gut feeling about the whole day. Add a mood, any habits and one line so future you remembers what happened. You can change any day later from the Days tab."],
     plan: ["Plan", "Your next 8 days. Add a task, then tap Schedule to give it a date and time. Tasks without a time wait in the To schedule list until you're ready. If Google Calendar is connected, your Google events show here too and anything you schedule is added to Google. Nothing is ever overwritten."],
     tasks: ["Tasks", "Quick to-dos. Tap the circle when one is done and tap again to undo. Overdue tasks turn red, but they never disappear on their own."],
     journal: ["Evening reflection", "After 5 PM a question shows up. Write as much or as little as you like, or tap Another question if tonight's doesn't fit. Entries stay in your account and you can edit them anytime."],
@@ -401,7 +401,7 @@ const HELP = {
   },
   ko: {
     today: ["오늘", "홈 화면이에요. 어제 점수를 아직 안 매겼다면 여기서 매기고, 오늘 계획을 보고, 할 일을 체크하고, 저녁 회고를 써요. 여기 있는 건 각자 탭에도 있어요."],
-    checkin: ["하루 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날, 6 이상은 좋은 날, 5 미만은 조금 힘들었던 날이에요. 정답은 없어요. 하루 전체에 대한 느낌 그대로면 돼요. 기분, 습관, 한 줄 메모를 남기면 나중에 그날을 기억하기 쉬워요. 지난 날도 '하루' 탭에서 언제든 고칠 수 있어요."],
+    checkin: ["하루 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요: 1 최악, 2 아주 나쁨, 3 나쁨, 4 평균 이하, 5 평균, 6 평균 이상, 7 좋음, 8 아주 좋음, 9 최고. 6 이상은 좋은 날로 쳐요. 정답은 없어요. 하루 전체에 대한 느낌 그대로면 돼요. 기분, 습관, 한 줄 메모를 남기면 나중에 그날을 기억하기 쉬워요. 지난 날도 '하루' 탭에서 언제든 고칠 수 있어요."],
     plan: ["계획", "앞으로 8일이에요. 할 일을 추가하고 '일정 잡기'를 누르면 날짜와 시간을 정할 수 있어요. 시간이 없는 할 일은 준비될 때까지 '일정 잡을 것' 목록에 있어요. Google 캘린더를 연결하면 Google 일정도 여기 보이고, 여기서 잡은 일정은 Google에 추가돼요. 아무것도 덮어쓰지 않아요."],
     tasks: ["할 일", "간단한 할 일 목록이에요. 끝나면 동그라미를 누르고, 다시 누르면 취소돼요. 기한이 지난 할 일은 빨간색이 되지만 저절로 사라지지는 않아요."],
     journal: ["저녁 회고", "오후 5시 이후에 질문이 나와요. 길게 써도, 짧게 써도 괜찮아요. 오늘 질문이 안 맞으면 '다른 질문'을 눌러요. 기록은 본인 계정에 남고 언제든 고칠 수 있어요."],
@@ -464,8 +464,10 @@ function render() {
 }
 
 function rankPicker(day, sel) {
-  return `<div class="scale small muted"><span>1 ${t("scaleLow")}</span><span>5 ${t("scaleMid")}</span><span>9 ${t("scaleHigh")}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
-    `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}">${r}</button>`).join("")}</div>`;
+  const L = t("rankLabels");
+  return `<div class="scale small muted"><span>1 ${L[1]}</span><span>5 ${L[5]}</span><span>9 ${L[9]}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
+    `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}" title="${r} · ${L[r]}">${r}</button>`).join("")}</div>
+    ${sel ? `<div class="ranklbl" style="color:${rankColor(sel)}">${sel} · ${L[sel]}</div>` : ""}`;
 }
 function moodChips(day, sel) {
   return `<div class="chips">${moodsList().map((m) => `<button class="chip ${sel === m.key ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${esc(m.key)}">${esc(m.emoji || "")} ${esc(moodLabel(m))}</button>`).join("")}</div>`;
@@ -625,7 +627,7 @@ function heatmap(year) {
   const start = `${year}-01-01`, lead = parse(start).getDay(); let cells = "";
   for (let i = 0; i < lead; i++) cells += `<i style="visibility:hidden"></i>`;
   for (let d = start; d.startsWith(String(year)); d = add(d, 1)) {
-    const r = rankOn(d); cells += `<i data-act="day" data-day="${d}" style="background:${d > today() ? "transparent" : rankColor(r)}" title="${fmtDay(d)}: ${r ?? t("notRanked")}"></i>`;
+    const r = rankOn(d); cells += `<i data-act="day" data-day="${d}" style="background:${d > today() ? "transparent" : rankColor(r)}" title="${fmtDay(d)}: ${r != null ? `${r} · ${t("rankLabels")[r]}` : t("notRanked")}"></i>`;
   }
   return `<div class="heat">${cells}</div>`;
 }
