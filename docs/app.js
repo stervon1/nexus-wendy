@@ -13,10 +13,10 @@ const GSCOPES = "https://www.googleapis.com/auth/calendar.readonly https://www.g
 const T = {
   en: {
     today: "Today", calendar: "Calendar", journal: "Journal", days: "Days", settings: "Settings",
-    signin: "Sign in", google: "Continue with Google", email: "Email me a sign-in link", emailPh: "you@email.com",
+    signin: "Sign in", google: "Continue with Google", email: "Email me a sign-in link", emailPh: "Username or email",
     linkSent: "Check your email for the link.", or: "or",
     password: "Password (8+ characters)", signInBtn: "Sign in", createAcct: "Create account", magicInstead: "Email me a link instead",
-    confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong email or password, or the account isn't confirmed yet.", shortPw: "Use at least 8 characters.",
+    confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong username or password.", newPw: "New password", changePw: "Change password", pwChanged: "Password changed.", account: "Account", shortPw: "Use at least 8 characters.",
     checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
     save: "Save", saved: "Saved", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
     events: "Events", noEvents: "Nothing on the calendar.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
@@ -50,10 +50,10 @@ const T = {
   },
   ko: {
     today: "오늘", calendar: "캘린더", journal: "일기", days: "하루", settings: "설정",
-    signin: "로그인", google: "Google로 계속하기", email: "이메일로 로그인 링크 받기", emailPh: "you@email.com",
+    signin: "로그인", google: "Google로 계속하기", email: "이메일로 로그인 링크 받기", emailPh: "아이디 또는 이메일",
     linkSent: "이메일에서 링크를 확인하세요.", or: "또는",
     password: "비밀번호 (8자 이상)", signInBtn: "로그인", createAcct: "계정 만들기", magicInstead: "대신 이메일 링크 받기",
-    confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "이메일이나 비밀번호가 틀렸거나 아직 확인되지 않은 계정이에요.", shortPw: "8자 이상 입력하세요.",
+    confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "아이디나 비밀번호가 틀렸어요.", newPw: "새 비밀번호", changePw: "비밀번호 변경", pwChanged: "비밀번호가 변경됐어요.", account: "계정", shortPw: "8자 이상 입력하세요.",
     checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
     save: "저장", saved: "저장됨", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
     events: "일정", noEvents: "일정이 없어요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
@@ -415,7 +415,9 @@ function vSettings() {
     <div class="col">${GOOGLE ? `<section class="card stack"><h2>${t("calendar")}</h2>
       ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
       <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>` : ""}
-    <section class="card stack"><div class="small muted">${esc(S.user.email)}</div><button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+    <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
+      <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
+      <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
 }
 
 // ---------- sheets ----------
@@ -480,6 +482,10 @@ document.addEventListener("click", async (e) => {
     await saveSettings({ display_name: $("#setName").value.trim() || null, checkin_reminder: $("#setCk").value || null, journal_reminder: $("#setJr").value || null, ...(cals.length ? { calendars: cals } : {}) });
     toast(t("saved")); if (cals.length) loadCalendar();
   }
+  else if (act === "changePw") {
+    const pw = $("#newPw").value; if (pw.length < 8) return toast(t("shortPw"), true);
+    const { error } = await sb.auth.updateUser({ password: pw }); toast(error ? error.message : t("pwChanged"), !!error); if (!error) $("#newPw").value = "";
+  }
   else if (act === "signout") { await sb.auth.signOut(); localStorage.removeItem("nw.gtoken"); location.reload(); }
   else if (act === "devLogin") {
     try { const { DEV } = await import("./dev-login.js"); const { error } = await sb.auth.signInWithPassword(DEV); if (error) toast(error.message, true); }
@@ -487,7 +493,8 @@ document.addEventListener("click", async (e) => {
   }
   else if (act === "authLang") { localStorage.setItem("nw.lang", d.v); applyTheme(); authScreen(); }
   else if (act === "pwLogin" || act === "pwSignup") {
-    const email = $("#authEmail").value.trim(), password = $("#authPw").value;
+    const raw = $("#authEmail").value.trim(), password = $("#authPw").value;
+    const email = raw.includes("@") ? raw : `${raw.toLowerCase()}@nexus-wendy.app`; // usernames map to a stand-in address
     if (!email || !password) return;
     if (password.length < 8) return toast(t("shortPw"), true);
     if (act === "pwLogin") { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) toast(t("badLogin"), true); }
@@ -512,7 +519,7 @@ function authScreen() {
   $("#nav").innerHTML = $("#tabbar").innerHTML = "";
   $("#main").innerHTML = `<div class="auth"><img src="icon-192.png" alt=""><h1>NEXUS</h1>
     ${GOOGLE ? `<button class="btn wide" data-act="google">${t("google")}</button><div class="or">${t("or")}</div>` : ""}
-    <input type="email" id="authEmail" placeholder="${t("emailPh")}" autocomplete="email">
+    <input type="text" id="authEmail" placeholder="${t("emailPh")}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <input type="password" id="authPw" placeholder="${t("password")}" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px">
     <button class="btn wide" data-act="pwLogin">${t("signInBtn")}</button>
     <button class="btn ghost wide" data-act="pwSignup">${t("createAcct")}</button>
