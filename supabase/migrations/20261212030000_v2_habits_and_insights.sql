@@ -1,0 +1,5 @@
+-- Applied Dec 11, 2026 as v2_habits_and_insights (then streak CTE patched in place).
+-- habits table (RLS own rows), days.habits jsonb {habit_id: true}, settings.habits_enabled / push_weekly / last_weekly_push.
+-- public.insights(p_today) v2: explicit auth.uid() filter; mu = 90-day average; small groups shrunk toward mu with K = 3:
+--   shrunk = (sum + K*mu) / (n + K); lift = shrunk - mu (weekday, mood) or shrunk(with) - shrunk(without) (journal, habits).
+-- Full definition: select pg_get_functiondef('public.insights(date)'::regprocedure);

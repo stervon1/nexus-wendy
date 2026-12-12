@@ -3,7 +3,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { CONFIG } from "./config.js";
 const LOCAL = location.protocol === "http:" && /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname); // test login: Mac or home Wi-Fi only, never the hosted https site
-const GOOGLE = !!CONFIG.google; // Google Calendar off until the OAuth client exists
+const GOOGLE = !!CONFIG.googleClientId; // Google Calendar shows up only once a Google client ID is set in config.js
 
 const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
 const GCAL = "https://www.googleapis.com/calendar/v3";
@@ -38,10 +38,22 @@ const T = {
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
       ["Evening journal", "After 5 PM a question appears on Today. Write a few lines about your day, or tap Another question. Weekly review sums up your whole week."],
       ["Your year", "Every day you rate becomes a colored square. Tap any day to see or change it."],
-      ["Insights", "Your averages, best days and moods. Patterns, like your best weekday, show up after about 3 weeks of check-ins."],
-      ["Make it yours", "Turn on reminders, switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
+      ["Insights", "Your week at a glance, plus patterns: which weekdays, habits and journaling days run higher or lower than your usual. Patterns show up after about 3 weeks of check-ins."],
+      ["Make it yours", "Turn on reminders and (if you want) habits, switch language, light or dark, and change your password here. Tip: in Chrome's menu (⋮) tap Add to Home screen so it opens like an app."],
       ["You're ready!", "Start by rating yesterday. 화이팅!"],
     ],
+    scaleLow: "hard day", scaleMid: "ordinary", scaleHigh: "best day", habits: "Habits", allDay: "All day", seeAll: "See all",
+    gExpired: "Google Calendar access expired.", gConnect: "Connect Google Calendar", gConnected: "Google Calendar connected", gDisconnect: "Disconnect",
+    gNote: "Optional. Your Google events show up in Plan, and tasks you schedule here get added to your Google Calendar. Nothing already in the app gets replaced.",
+    tWeekAvg: "This week", tDays: (n) => `${n} day${n === 1 ? "" : "s"} logged`, vsLast: "vs last week", tGood: "Good days", tGoodSub: "rated 6 or higher",
+    tStreak: "Streak", tStreakSub: "days in a row", tLogged: "Days logged", tLoggedSub: "so far", tJournal: "Journaled", tJournalSub: "evenings this week",
+    nVs: (a, b) => `${a} days with, ${b} without`, nDays: (n) => `${n} days`, kHabit: "Habit", kJournal: "Journal", kDay: "Weekday", kMood: "Mood",
+    pJournal: "Days you journal", vsUsual: (m) => `vs your usual ${m}`, noPatterns: "Nothing stands out yet. Your days are pretty steady.",
+    howTitle: "How is this calculated?",
+    howBody: "Your usual is your average rating over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are pulled toward your usual first (3 ordinary days are blended in), so a few lucky days can't make a big claim. Only differences of 0.3 or more show up, and each row says how many days it's based on. It shows a pattern, not proof of what caused it.",
+    habitsTitle: "Habits", habitsToggle: "Track habits", habitsNote: "Optional. Pick things to tap in your check-in. After a few weeks, Insights shows how your days change with each one.",
+    habitAdd: "Add", habitNamePh: "Something to track", habitSuggest: "Ideas", habitRemove: "Remove", pushWeekly: "Sunday: weekly recap",
+    habitSugs: [["📚", "Studied"], ["🏃", "Exercised"], ["🧘", "Yoga"], ["👯", "Saw friends"], ["🏥", "Clinic shift"], ["😴", "Slept 7h+"], ["☕", "Coffee"], ["📵", "Less phone"]],
     remindNote: "Times are in your phone's time zone.", notif: "Reminders", notifOn: "Turn on reminders", notifOff: "Turn off on this device",
     notifTest: "Send a test", notifSent: "Sent. Check your notifications.", notifNone: "No device is signed up yet.",
     notifDenied: "Notifications are blocked. Allow them for this site in your browser settings, then try again.",
@@ -93,10 +105,22 @@ const T = {
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
       ["저녁 일기", "오후 5시 이후에 오늘 화면에 질문이 나와요. 하루에 대해 몇 줄 쓰거나 \"다른 질문\"을 눌러요. 주간 회고는 한 주를 정리해 줘요."],
       ["누나의 한 해", "점수 매긴 날은 색깔 칸이 돼요. 아무 날이나 누르면 보거나 고칠 수 있어요."],
-      ["인사이트", "평균, 좋은 날, 기분을 보여줘요. 가장 좋은 요일 같은 패턴은 3주 정도 기록하면 나와요."],
-      ["내 스타일로", "알림 켜기, 언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
+      ["인사이트", "한 주를 한눈에 보고, 어떤 요일, 습관, 일기 쓴 날이 평소보다 높거나 낮은지 패턴으로 보여줘요. 패턴은 3주 정도 기록하면 나와요."],
+      ["내 스타일로", "알림 켜기, 원하면 습관 기록, 언어, 밝은/어두운 테마, 비밀번호 변경은 여기서 해요. 팁: Chrome 메뉴(⋮)에서 \"홈 화면에 추가\"를 누르면 앱처럼 열려요."],
       ["준비 끝!", "어제 점수부터 매겨볼까요? 화이팅!"],
     ],
+    scaleLow: "힘든 날", scaleMid: "평범", scaleHigh: "최고의 날", habits: "습관", allDay: "종일", seeAll: "전체 보기",
+    gExpired: "Google 캘린더 접근이 만료됐어요.", gConnect: "Google 캘린더 연결", gConnected: "Google 캘린더 연결됨", gDisconnect: "연결 해제",
+    gNote: "선택 사항이에요. Google 일정이 계획에 보이고, 여기서 잡은 할 일은 Google 캘린더에 추가돼요. 앱에 있는 건 하나도 덮어쓰지 않아요.",
+    tWeekAvg: "이번 주", tDays: (n) => `${n}일 기록`, vsLast: "지난주 대비", tGood: "좋은 날", tGoodSub: "6점 이상",
+    tStreak: "연속 기록", tStreakSub: "일 연속", tLogged: "기록한 날", tLoggedSub: "지금까지", tJournal: "일기", tJournalSub: "이번 주 저녁",
+    nVs: (a, b) => `한 날 ${a}일, 안 한 날 ${b}일`, nDays: (n) => `${n}일`, kHabit: "습관", kJournal: "일기", kDay: "요일", kMood: "기분",
+    pJournal: "일기 쓴 날", vsUsual: (m) => `평소 ${m} 기준`, noPatterns: "아직 눈에 띄는 차이는 없어요. 꽤 고른 날들이에요.",
+    howTitle: "어떻게 계산하나요?",
+    howBody: "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평소 쪽으로 당겨요 (평범한 날 3일을 섞어요). 그래서 운 좋은 며칠만으로 큰 결론이 나오지 않아요. 0.3 이상 차이만 보여주고, 몇 일을 기준으로 했는지도 같이 보여줘요. 원인이 아니라 패턴이에요.",
+    habitsTitle: "습관", habitsToggle: "습관 기록하기", habitsNote: "선택 사항이에요. 체크인에서 누를 항목을 골라요. 몇 주 지나면 인사이트에서 각 습관에 따라 하루가 어떻게 달라지는지 보여줘요.",
+    habitAdd: "추가", habitNamePh: "기록할 것", habitSuggest: "추천", habitRemove: "삭제", pushWeekly: "일요일: 주간 정리",
+    habitSugs: [["📚", "공부"], ["🏃", "운동"], ["🧘", "요가"], ["👯", "친구 만남"], ["🏥", "병원 근무"], ["😴", "7시간 이상 수면"], ["☕", "커피"], ["📵", "휴대폰 덜 보기"]],
     remindNote: "휴대폰 시간대 기준이에요.", notif: "알림", notifOn: "알림 켜기", notifOff: "이 기기에서 알림 끄기",
     notifTest: "테스트 알림 보내기", notifSent: "보냈어요. 알림을 확인해 보세요.", notifNone: "아직 등록된 기기가 없어요.",
     notifDenied: "알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시 해 주세요.",
@@ -133,7 +157,7 @@ const PROMPTS = {
 const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
 
 // ---------- state ----------
-const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null, tour: null };
+const S = { view: "today", user: null, settings: null, days: [], journal: [], tasks: [], events: [], cals: [], promptIx: 0, loaded: false, ins: null, tour: null, habits: [] };
 const lang = () => S.settings?.language || localStorage.getItem("nw.lang") || (navigator.language.startsWith("ko") ? "ko" : "en");
 const t = (k, ...a) => { const v = T[lang()][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
 const $ = (s) => document.querySelector(s);
@@ -178,13 +202,15 @@ function applyTheme() {
 // ---------- data ----------
 async function load() {
   const since = add(today(), -400);
-  const [st, ds, js, ts] = await Promise.all([
+  const [st, ds, js, ts, hs] = await Promise.all([
     sb.from("settings").select("*").maybeSingle(),
     sb.from("days").select("*").gte("day", since).order("day", { ascending: false }),
     sb.from("journal_entries").select("*").order("day", { ascending: false }).order("created_at", { ascending: false }).limit(200),
     sb.from("tasks").select("*").neq("status", "dropped").order("sort_order").order("created_at"),
+    sb.from("habits").select("*").order("sort_order").order("created_at"),
   ]);
-  for (const r of [st, ds, js, ts]) if (r.error) throw r.error;
+  for (const r of [st, ds, js, ts, hs]) if (r.error) throw r.error;
+  S.habits = hs.data;
   S.settings = st.data;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (S.settings && tz && S.settings.timezone !== tz) { S.settings.timezone = tz; sb.from("settings").update({ timezone: tz }).eq("user_id", S.user.id).then(() => {}); }
@@ -194,20 +220,26 @@ async function load() {
   }
   S.days = ds.data; S.journal = js.data; S.tasks = ts.data; S.loaded = true;
   await pushState();
-  if (!S.settings.tutorial_done_at && S.tour == null) { S.tour = 0; S.view = "today"; }
   S.promptIx = parse(today()).getDate() % PROMPTS.en.length;
   applyTheme();
   await loadInsights();
-  if (GOOGLE) loadCalendar(); else render();
+  if (!S.settings.tutorial_done_at && S.tour == null) { enterSample(); S.tour = 0; S.view = "today"; } // first run: tour with examples
+  const qv = new URLSearchParams(location.search).get("open"); // from a notification tap
+  if (qv === "weekly") { S.view = "journal"; history.replaceState(null, "", location.pathname); setTimeout(sheetWeekly, 50); }
+  else if (qv === "checkin") { S.view = "today"; history.replaceState(null, "", location.pathname); }
+  render();
+  if (GOOGLE && gtok()) loadCalendar();
 }
 async function loadInsights() {
-  if (S.sample) { S.ins = computeInsights(S.days, S.journal, S.tasks); return; }
+  if (S.sample) { S.ins = computeInsights(); return; }
   const { data, error } = await sb.rpc("insights", { p_today: today() });
   if (error) console.error(error); else S.ins = data;
 }
 
-// Google Calendar. The access token comes from the Google sign-in (Supabase passes it through once) and lasts about an hour.
-// A server-side refresh (edge function + private.google_tokens) replaces this in v1.1.
+// Google Calendar (optional). Google's browser sign-in (Google Identity Services) hands the app a 1-hour token;
+// nothing is stored on a server. Merge rules: Google events are shown read-only in Plan; app tasks with a time are
+// added to her primary Google calendar (and moved there if she reschedules them); the app never deletes or edits
+// any other Google event, and Google never changes anything stored in the app.
 const gtok = () => { try { const g = JSON.parse(localStorage.getItem("nw.gtoken")); return g && g.exp > Date.now() ? g.tok : null; } catch { return null; } };
 async function gfetch(path, opts = {}) {
   const tok = gtok(); if (!tok) throw Object.assign(new Error("no token"), { gone: true });
@@ -217,7 +249,7 @@ async function gfetch(path, opts = {}) {
   return r.status === 204 ? null : r.json();
 }
 async function loadCalendar() {
-  if (!gtok()) { S.events = null; render(); return; }
+  if (!GOOGLE || !gtok() || S.sample) { S.events = []; render(); return; }
   try {
     const list = await gfetch("/users/me/calendarList");
     S.cals = list.items.map((c) => ({ id: c.id, name: c.summaryOverride || c.summary, color: c.backgroundColor, primary: !!c.primary, selected: !!c.selected }));
@@ -233,12 +265,41 @@ async function loadCalendar() {
       }));
     }));
     S.events = all.flat().sort((a, b) => a.start.localeCompare(b.start));
-  } catch (e) { S.events = null; if (e.gone) toast(t("tokenGone"), true); else console.error(e); }
+  } catch (e) { S.events = []; if (e.gone) toast(t("gExpired"), true); else console.error(e); }
   render();
 }
-function connectGoogle() {
-  sb.auth.signInWithOAuth({ provider: "google", options: { scopes: GSCOPES, redirectTo: location.origin + location.pathname,
-    queryParams: { access_type: "offline", prompt: "consent" } } });
+let gisClient = null;
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google?.accounts?.oauth2) return res();
+    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.onload = res; sc.onerror = rej; document.head.append(sc);
+  });
+}
+async function connectGoogle() {
+  if (!GOOGLE) return;
+  await loadGis();
+  gisClient ||= google.accounts.oauth2.initTokenClient({ client_id: CONFIG.googleClientId, scope: GSCOPES, callback: async (r) => {
+    if (r.error) return toast(r.error, true);
+    localStorage.setItem("nw.gtoken", JSON.stringify({ tok: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000 }));
+    localStorage.setItem("nw.gconnected", "1");
+    await pushTasksToGoogle(); loadCalendar();
+  } });
+  gisClient.requestAccessToken({ prompt: localStorage.getItem("nw.gconnected") ? "" : "consent" });
+}
+function disconnectGoogle() {
+  const tok = gtok(); if (tok && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(tok, () => {});
+  localStorage.removeItem("nw.gtoken"); localStorage.removeItem("nw.gconnected"); S.events = []; S.cals = []; render();
+}
+// One-way add of app tasks that have a time but aren't on Google yet. Existing Google events are left alone.
+async function pushTasksToGoogle() {
+  for (const x of S.tasks.filter((k) => k.status === "open" && k.scheduled_start && !k.gcal_event_id && k.scheduled_start >= new Date().toISOString())) {
+    try {
+      const ev = await gfetch("/calendars/primary/events", { method: "POST", body: JSON.stringify({ summary: x.title, description: x.notes || "",
+        start: { dateTime: x.scheduled_start }, end: { dateTime: x.scheduled_end || new Date(new Date(x.scheduled_start).getTime() + 1800000).toISOString() } }) });
+      await sb.from("tasks").update({ gcal_calendar_id: "primary", gcal_event_id: ev.id }).eq("id", x.id);
+      x.gcal_calendar_id = "primary"; x.gcal_event_id = ev.id;
+    } catch (e) { console.error(e); if (e.gone) break; }
+  }
 }
 
 async function saveDay(day, patch) {
@@ -247,6 +308,24 @@ async function saveDay(day, patch) {
   if (error) return toast(error.message, true);
   S.days = [data, ...S.days.filter((d) => d.day !== day)].sort((a, b) => b.day.localeCompare(a.day));
   toast(t("saved")); loadInsights().then(render); render();
+}
+async function toggleHabit(day, hid) {
+  const cur = { ...(dayRow(day)?.habits || {}) };
+  if (cur[hid]) delete cur[hid]; else cur[hid] = true;
+  await saveDay(day, { habits: cur });
+}
+async function addHabit(name, emoji) {
+  name = name.trim(); if (!name) return;
+  if (S.sample) { S.habits.push({ id: "sh-" + Date.now(), name, emoji, active: true }); return render(); }
+  const { data, error } = await sb.from("habits").insert({ name, emoji: emoji || null, sort_order: Date.now() / 1e6 }).select().single();
+  if (error) return toast(error.message, true);
+  S.habits.push(data); render(); loadInsights().then(render);
+}
+async function removeHabit(id) { // archived, not deleted, so past days keep their history
+  if (S.sample) { S.habits = S.habits.filter((h) => h.id !== id); return render(); }
+  const { error } = await sb.from("habits").update({ active: false }).eq("id", id);
+  if (error) return toast(error.message, true);
+  S.habits = S.habits.map((h) => (h.id === id ? { ...h, active: false } : h)); render(); loadInsights().then(render);
 }
 async function addTask(title, due_date = null) {
   if (S.sample) { S.tasks.push({ id: "st-new-" + Date.now(), title, due_date, status: "open", sort_order: 99 }); return sampleRefresh(); }
@@ -264,14 +343,15 @@ async function scheduleTask(id, date, time, minutes) {
   const task = S.tasks.find((x) => x.id === id);
   const start = new Date(`${date}T${time}`), end = new Date(start.getTime() + minutes * 60000);
   let ev = null;
-  if (GOOGLE && gtok()) {
+  if (GOOGLE && gtok() && !S.sample) {
+    const body = JSON.stringify({ summary: task.title, description: task.notes || "", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() } });
     try {
-      ev = await gfetch("/calendars/primary/events", { method: "POST", body: JSON.stringify({
-        summary: task.title, description: task.notes || "", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() } }) });
-    } catch (e) { toast(e.gone ? t("tokenGone") : e.message, true); }
+      ev = task.gcal_event_id ? await gfetch(`/calendars/primary/events/${encodeURIComponent(task.gcal_event_id)}`, { method: "PATCH", body })
+        : await gfetch("/calendars/primary/events", { method: "POST", body });
+    } catch (e) { toast(e.gone ? t("gExpired") : e.message, true); }
   }
   await patchTask(id, { scheduled_start: start.toISOString(), scheduled_end: end.toISOString(), due_date: date,
-    gcal_calendar_id: ev ? "primary" : null, gcal_event_id: ev?.id ?? null });
+    ...(ev ? { gcal_calendar_id: "primary", gcal_event_id: ev.id } : {}) });
   closeSheet(); toast(t("scheduled")); if (ev) loadCalendar();
 }
 async function saveJournal(row) {
@@ -290,10 +370,19 @@ async function saveSettings(patch) {
 }
 
 // ---------- views ----------
-const VIEWS = [["today", "☀︎"], ["calendar", "▦"], ["journal", "✎"], ["days", "◼︎"], ["insights", "✦"], ["settings", "⚙︎"]];
+const ICONS = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  journal: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  days: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  insights: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+};
+const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const VIEWS = ["today", "calendar", "journal", "days", "insights", "settings"];
 function nav() {
-  const b = (cls) => VIEWS.map(([v, ic]) => `<button class="${S.view === v ? "on" : ""}" data-act="go" data-v="${v}"><span class="ic">${ic}</span><span>${t(v === "calendar" && !GOOGLE ? "plan" : v)}</span></button>`).join("");
-  $("#nav").innerHTML = b(); $("#tabbar").innerHTML = b();
+  const b = VIEWS.map((v) => `<button class="${S.view === v ? "on" : ""}" data-act="go" data-v="${v}">${icon(v)}<span>${t(v === "calendar" ? "plan" : v)}</span></button>`).join("");
+  $("#nav").innerHTML = b; $("#tabbar").innerHTML = b;
 }
 function render() {
   if (!S.user) return;
@@ -305,44 +394,42 @@ function render() {
 }
 
 function rankPicker(day, sel) {
-  return `<div class="spread small muted" style="margin-bottom:4px"><span>1 ${lang() === "ko" ? "힘든 날" : "hard day"}</span><span>5 ${lang() === "ko" ? "평범" : "ordinary"}</span><span>9 ${lang() === "ko" ? "최고의 날" : "best day"}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
+  return `<div class="scale small muted"><span>1 ${t("scaleLow")}</span><span>5 ${t("scaleMid")}</span><span>9 ${t("scaleHigh")}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
     `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}">${r}</button>`).join("")}</div>`;
 }
 function moodChips(day, sel) {
   return `<div class="chips">${MOOD_KEYS.map((m, i) => `<button class="chip ${sel === m ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${m}">${t("moods")[i]}</button>`).join("")}</div>`;
 }
+const habitsOn = () => S.sample || S.settings?.habits_enabled;
+const activeHabits = () => (S.habits || []).filter((h) => h.active);
+function habitChips(day) {
+  const hs = activeHabits(); if (!habitsOn() || !hs.length) return "";
+  const done = dayRow(day)?.habits || {};
+  return `<label class="f">${t("habits")}<div class="chips">${hs.map((h) => `<button class="chip ${done[h.id] ? "on" : ""}" data-act="habit" data-day="${day}" data-h="${h.id}">${esc(h.emoji || "")} ${esc(h.name)}</button>`).join("")}</div></label>`;
+}
 function checkinCard(day, label) {
   const row = dayRow(day);
-  return `<section class="card stack"><h2>${t("checkin")} <span class="muted small" style="text-transform:none;letter-spacing:0">${fmtDay(day)}</span></h2>
+  return `<section class="card stack"><h2>${t("checkin")} <span class="muted small">${fmtDay(day)}</span></h2>
     <div class="prompt">${t("howWas", label)}</div>
     ${rankPicker(day, row?.rank)}
     <label class="f">${t("mood")}${moodChips(day, row?.mood)}</label>
+    ${habitChips(day)}
     <div class="addrow"><input type="text" id="note-${day}" placeholder="${t("notePh")}" value="${esc(row?.note)}"><button class="btn" data-act="note" data-day="${day}">${t("save")}</button></div>
   </section>`;
 }
-function eventsFor(day) { return (S.events || []).filter((e) => e.day === day); }
+function eventsFor(day) { const mine = new Set(S.tasks.map((x) => x.gcal_event_id).filter(Boolean)); return (S.events || []).filter((e) => e.day === day && !mine.has(e.id)); }
+// Plan: app tasks with a time, plus Google events when connected. Google events are read-only here; nothing in the app is replaced by them.
 function eventsCard(days, title) {
-  if (!GOOGLE) return scheduleCard(days, title);
-  if (S.events === null) return `<section class="card stack"><h2>${title}</h2><button class="btn ghost" data-act="google">${localStorage.getItem("nw.gtoken") ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>`;
   const blocks = days.map((d) => {
-    const evs = eventsFor(d);
-    const sched = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && !x.gcal_event_id && iso(new Date(x.scheduled_start)) === d);
-    if (days.length > 1 && !evs.length && !sched.length) return "";
-    return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") +
-      ([...evs.map((e) => `<div class="ev"><span class="t">${e.allDay ? "·" : fmtTime(e.start)}</span><span class="bar" style="background:${e.color || "var(--blue)"}"></span><span class="title">${esc(e.title)}</span></div>`),
-        ...sched.map((x) => `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}</span></div>`)].join("")
-        || `<div class="empty">${t("noEvents")}</div>`);
+    const xs = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && iso(new Date(x.scheduled_start)) === d)
+      .map((x) => ({ t: x.scheduled_start, html: `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}${x.scheduled_end ? ` <span class="muted small">– ${fmtTime(x.scheduled_end)}</span>` : ""}${x.gcal_event_id ? ` <span class="gtag">G</span>` : ""}</span></div>` }));
+    const evs = eventsFor(d).map((e) => ({ t: e.allDay ? "0" : e.start, html: `<div class="ev"><span class="t">${e.allDay ? t("allDay") : fmtTime(e.start)}</span><span class="bar" style="background:${e.color || "var(--blue)"}"></span><span class="title">${esc(e.title)}</span></div>` }));
+    const all = [...xs, ...evs].sort((a, b) => a.t.localeCompare(b.t));
+    if (days.length > 1 && !all.length) return "";
+    return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") + (all.map((x) => x.html).join("") || `<div class="empty">${t("noEvents")}</div>`);
   }).join("");
-  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}</section>`;
-}
-function scheduleCard(days, title) {
-  const blocks = days.map((d) => {
-    const xs = S.tasks.filter((x) => x.status === "open" && x.scheduled_start && iso(new Date(x.scheduled_start)) === d).sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start));
-    if (days.length > 1 && !xs.length) return "";
-    return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") +
-      (xs.map((x) => `<div class="ev"><span class="t">${fmtTime(x.scheduled_start)}</span><span class="bar" style="background:var(--accent)"></span><span class="title">${esc(x.title)}${x.scheduled_end ? ` <span class="muted small">${fmtTime(x.scheduled_end)}</span>` : ""}</span></div>`).join("") || `<div class="empty">${t("noEvents")}</div>`);
-  }).join("");
-  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}${days.length > 1 ? `<div class="small muted" style="margin-top:8px">${t("calOff")}</div>` : ""}</section>`;
+  const foot = days.length > 1 && GOOGLE && !gtok() ? `<div class="small muted" style="margin-top:8px">${t(localStorage.getItem("nw.gconnected") ? "gExpired" : "calOff")}${localStorage.getItem("nw.gconnected") ? ` <button class="link small" data-act="google">${t("reconnect")}</button>` : ""}</div>` : "";
+  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}${foot}</section>`;
 }
 function taskRow(x) {
   const late = x.due_date && x.due_date < today();
@@ -352,16 +439,16 @@ function taskRow(x) {
     <div><div class="title">${esc(x.title)}</div>${when ? `<div class="meta" style="${late && !x.scheduled_start ? "color:var(--move)" : ""}">${when}</div>` : ""}</div>
     ${x.status === "open" && !x.scheduled_start ? `<button class="btn ghost small" data-act="sched" data-id="${x.id}">${t("schedule")}</button>` : "<span></span>"}</div>`;
 }
-function tasksCard(filter, title) {
-  const doneToday = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === today());
+function tasksCard(filter, title, withAdd = true) {
+  const doneToday = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === today() && filter(x));
   const open = S.tasks.filter((x) => x.status === "open" && filter(x));
   return `<section class="card"><h2>${title}</h2><div class="list">${[...open, ...doneToday].map(taskRow).join("") || `<div class="empty">${t("noTasks")}</div>`}</div>
-    <div class="addrow"><input type="text" id="newTask" placeholder="${t("addTask")}"><button class="btn" data-act="addTask">${t("add")}</button></div></section>`;
+    ${withAdd ? `<div class="addrow"><input type="text" id="newTask" placeholder="${t("addTask")}"><button class="btn" data-act="addTask">${t("add")}</button></div>` : ""}</section>`;
 }
 function journalPrompt() {
   const p = PROMPTS[lang()][S.promptIx % PROMPTS.en.length];
   const done = S.journal.find((j) => j.day === today() && j.kind === "evening");
-  return `<section class="card stack"><h2>${t("evening")}${done ? ` <span class="small" style="color:var(--accent);text-transform:none">${t("saved")}</span>` : ""}</h2>
+  return `<section class="card stack"><h2>${t("evening")}${done ? ` <span class="small" style="color:var(--accent)">${t("saved")}</span>` : ""}</h2>
     <div class="prompt">${esc(done?.prompt || p)}</div>
     ${done ? `<div class="entry"><div class="body">${esc(done.body)}</div></div><button class="btn ghost small" data-act="openEntry" data-id="${done.id}">${t("edit")}</button>`
       : `<div class="row"><button class="btn" data-act="write" data-kind="evening">${t("write")}</button><button class="link" data-act="nextPrompt">${t("newPrompt")}</button></div>`}</section>`;
@@ -369,19 +456,23 @@ function journalPrompt() {
 function vToday() {
   const y = add(today(), -1), hour = new Date().getHours();
   const hi = `<div class="head"><h1>${t("hi", S.settings.display_name)}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
-  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t(GOOGLE ? "events" : "plan")),
+  const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("plan")),
     tasksCard((x) => !x.due_date || x.due_date <= today() || (x.scheduled_start && iso(new Date(x.scheduled_start)) === today()), t("tasks"))].join("");
-  const right = [S.ins?.daily?.n_all ? `<section class="card"><h2>${t("insights")} <button class="link small" data-act="go" data-v="insights" style="text-transform:none;letter-spacing:0">${t("weeklyIns")} ›</button></h2><div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
+  const right = [S.ins?.daily?.n_all ? `<section class="card"><h2>${t("insights")} <button class="link small" data-act="go" data-v="insights">${t("seeAll")} ›</button></h2><div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
   return hi + `<div class="panes"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 function weekStrip() {
   const ds = Array.from({ length: 7 }, (_, i) => add(today(), i - 7));
   const rs = ds.map(rankOn).filter((r) => r != null);
-  return `<section class="card"><h2>${t("lastWeek")} <span class="muted small" style="text-transform:none;letter-spacing:0">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span></h2>
+  return `<section class="card"><h2>${t("lastWeek")} <span class="muted small">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span></h2>
     <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${r != null ? rankColor(r) : "var(--muted)"}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
 }
+
+// ---------- insights ----------
 const insLine = (txt, color) => `<div class="insl"${color ? ` style="border-color:${color}"` : ""}>${txt}</div>`;
 const moodName = (m) => t("moods")[MOOD_KEYS.indexOf(m)] ?? m;
+const sgn = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±") + Math.abs(x).toFixed(1);
+const LIFT_MIN = 0.3; // smaller differences are noise on a 1 to 9 scale
 function dailyInsights() {
   const D = S.ins?.daily; if (!D) return "";
   const out = [];
@@ -390,39 +481,67 @@ function dailyInsights() {
   if (D.streak >= 2) out.push(insLine(t("streak", D.streak), "var(--accent)"));
   if (D.tasks_today || D.overdue) out.push(insLine(t("taskLine", D.tasks_today, D.overdue)));
   for (const o of D.on_this_day || []) {
-    const lbl = o.day === add(today(), -365) || o.day.slice(5) === today().slice(5) ? t("agoYear") : t("agoMonth");
+    const lbl = o.day.slice(5) === today().slice(5) ? t("agoYear") : t("agoMonth");
     out.push(insLine(`<b>${lbl}</b> · <b style="color:${rankColor(o.rank)}">${o.rank}</b>${o.note ? ` ${esc(o.note)}` : ""}`, rankColor(o.rank)));
   }
   return out.join("") || `<div class="empty">${t("none")}</div>`;
 }
+function weekTiles() {
+  const W = S.ins?.weekly, D = S.ins?.daily; if (!W) return "";
+  const delta = W.prev_n >= 3 && W.n ? +(W.avg - W.prev_avg).toFixed(1) : null;
+  const tile = (label, big, sub, color) => `<div class="tile"><div class="lbl">${label}</div><div class="big" style="${color ? `color:${color}` : ""}">${big}</div><div class="small muted">${sub || "&nbsp;"}</div></div>`;
+  return `<div class="tiles">
+    ${tile(t("tWeekAvg"), W.n ? (+W.avg).toFixed(1) : "–", delta == null ? t("tDays", W.n) : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(1)} ${t("vsLast")}`, W.n ? rankColor(Math.round(W.avg)) : "")}
+    ${tile(t("tGood"), `${W.good_days}<span class="of">/${W.n}</span>`, t("tGoodSub"))}
+    ${(D?.streak ?? 0) >= 2 ? tile(t("tStreak"), D.streak, t("tStreakSub")) : tile(t("tLogged"), D?.n_all ?? 0, t("tLoggedSub"))}
+    ${tile(t("tJournal"), `${W.journal_days ?? 0}<span class="of">/7</span>`, t("tJournalSub"))}
+  </div>`;
+}
 function weeklyInsights() {
   const W = S.ins?.weekly; if (!W || !W.n) return `<div class="empty">${t("none")}</div>`;
-  const out = [insLine(t("wkAvg", +W.avg, W.prev_n >= 3 ? +W.prev_avg : null)), insLine(t("goodOf", W.good_days, W.n), "var(--accent)")];
+  const out = [];
   if (W.best && W.n >= 2) out.push(insLine(`<b>${t("best")}</b> · ${fmtDay(W.best.day)} · <b style="color:${rankColor(W.best.rank)}">${W.best.rank}</b>${W.best.note ? ` ${esc(W.best.note)}` : ""}`, rankColor(W.best.rank)));
   if (W.low && W.n >= 3 && W.low.day !== W.best?.day && W.low.rank < W.best.rank) out.push(insLine(`<b>${t("low")}</b> · ${fmtDay(W.low.day)} · <b style="color:${rankColor(W.low.rank)}">${W.low.rank}</b>${W.low.note ? ` ${esc(W.low.note)}` : ""}`, rankColor(W.low.rank)));
   if (W.moods) out.push(insLine(`<b>${t("moodWk")}</b> · ${Object.entries(W.moods).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${moodName(m)} ${n}`).join(", ")}`));
-  out.push(insLine(t("journaled", W.journal_days ?? 0)));
   if (W.tasks_done || W.tasks_done_prev) out.push(insLine(t("tasksWk", W.tasks_done, W.tasks_done_prev || null)));
-  return out.join("");
+  return out.join("") || `<div class="empty">${t("none")}</div>`;
 }
-function patternInsights() {
-  const P = S.ins?.patterns; if (!P) return "";
-  const out = [];
-  if ((P.weekday || []).length >= 4) { const b = [...P.weekday].sort((a, c) => c.avg - a.avg)[0]; out.push(insLine(t("bestDow", t("dows")[b.dow], b.avg), rankColor(Math.round(b.avg)))); }
-  if ((P.mood || []).length >= 2) out.push(insLine(t("moodTop", moodName(P.mood[0].mood), P.mood[0].avg), rankColor(Math.round(P.mood[0].avg))));
-  const j = P.journal; if (j && j.n_with >= 5 && j.n_without >= 5 && Math.abs(j.with - j.without) >= 0.3) out.push(insLine(t("jEffect", j.with, j.without)));
-  return out.join("") || `<div class="empty">${t("notYet")}</div>`;
+// Each pattern = how much higher or lower those days run than her usual, after shrinking small samples (see "How is this calculated?").
+function patternRows() {
+  const P = S.ins?.patterns; if (!P) return [];
+  const rows = [];
+  for (const h of P.habits || []) if (habitsOn() && h.n_with >= 4 && h.n_without >= 4 && h.lift != null && Math.abs(h.lift) >= LIFT_MIN)
+    rows.push({ label: `${esc(h.emoji || "")} ${esc(h.name)}`, lift: +h.lift, sub: t("nVs", h.n_with, h.n_without), kind: t("kHabit") });
+  const j = P.journal; if (j && j.n_with >= 5 && j.n_without >= 5 && j.lift != null && Math.abs(j.lift) >= LIFT_MIN)
+    rows.push({ label: t("pJournal"), lift: +j.lift, sub: t("nVs", j.n_with, j.n_without), kind: t("kJournal") });
+  if ((P.weekday || []).length >= 4) { // only her best and lowest weekday, so a week of small wiggles doesn't crowd out habits
+    const byLift = [...P.weekday].sort((a, b) => b.lift - a.lift), pickW = [byLift[0], byLift[byLift.length - 1]];
+    for (const w of pickW) if (w && Math.abs(w.lift) >= LIFT_MIN) rows.push({ label: t("dows")[w.dow], lift: +w.lift, sub: t("nDays", w.n), kind: t("kDay") });
+  }
+  // Moods are left out on purpose: she picks the mood with the rating, so "great days rate higher" is circular.
+  return rows.sort((a, b) => Math.abs(b.lift) - Math.abs(a.lift)).slice(0, 8);
+}
+function patternCard() {
+  const rows = patternRows(), mu = S.ins?.mu, n = S.ins?.n90 ?? 0;
+  const body = rows.length ? rows.map((r) => {
+    const pct = Math.min(50, (Math.abs(r.lift) / 2) * 50), pos = r.lift > 0;
+    return `<div class="prow"><div class="pl"><div class="pn">${r.label}</div><div class="small muted">${r.kind} · ${r.sub}</div></div>
+      <div class="pbar"><i class="mid"></i><b style="${pos ? `left:50%;width:${pct}%;background:var(--accent)` : `right:50%;width:${pct}%;background:var(--amber)`}"></b></div>
+      <div class="pv" style="color:${pos ? "var(--accent)" : "var(--amber)"}">${sgn(r.lift)}</div></div>`;
+  }).join("") : `<div class="empty">${n >= 14 ? t("noPatterns") : t("notYet")}</div>`;
+  return `<section class="card"><h2>${t("patterns")}${mu != null && n ? ` <span class="muted small">${t("vsUsual", (+mu).toFixed(1))}</span>` : ""}</h2>${body}
+    <details class="how"><summary>${t("howTitle")}</summary><div class="small">${t("howBody")}</div></details></section>`;
 }
 function vInsights() {
-  return `<div class="head"><h1>${t("insights")}</h1></div><div class="panes"><div class="col">
-    <section class="card"><h2>${t("dailyIns")}</h2><div class="stack">${dailyInsights()}</div></section>
-    <section class="card"><h2>${t("patterns")}</h2><div class="stack">${patternInsights()}</div></section></div>
+  return `<div class="head"><h1>${t("insights")}</h1></div>${weekTiles()}<div class="panes"><div class="col">
+    ${patternCard()}
+    <section class="card"><h2>${t("dailyIns")}</h2><div class="stack">${dailyInsights()}</div></section></div>
     <div class="col"><section class="card"><h2>${t("weeklyIns")}</h2><div class="stack">${weeklyInsights()}</div></section>${weekStrip()}</div></div>`;
 }
 function vCalendar() {
   const ds = Array.from({ length: 8 }, (_, i) => add(today(), i));
-  return `<div class="head"><h1>${t(GOOGLE ? "calendar" : "plan")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
-    <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"))}</div></div>`;
+  return `<div class="head"><h1>${t("plan")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
+    <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"), false)}</div></div>`;
 }
 function vJournal() {
   const ents = S.journal.filter((j) => j.kind !== "weekly");
@@ -457,15 +576,30 @@ function vSettings() {
     <label class="f">${t("language")}<div class="chips">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${st.language === v ? "on" : ""}" data-act="lang" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("theme")}<div class="chips">${[["auto", t("auto")], ["paper", t("light")], ["midnight", t("dark")]].map(([v, l]) => `<button class="chip ${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("accent")}<div class="chips">${[["pink", "●"], ["mint", "●"]].map(([v, l]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${v === "pink" ? "#D2557A" : "#0C9469"}">${l}</button>`).join("")}</div></label>
-    <button class="btn" data-act="saveSettings">${t("save")}</button></section></div>
-    <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>${t("calendar")}</h2>
-      ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
-      <button class="btn ghost" data-act="google">${S.cals.length ? t("reconnect") : t("connectCal")}</button><div class="small muted">${t("calNote")}</div></section>` : ""}
+    <button class="btn" data-act="saveSettings">${t("save")}</button></section>
+    ${habitsCard()}</div>
+    <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>Google Calendar</h2>
+      ${localStorage.getItem("nw.gconnected") ? `<div class="small" style="color:var(--accent);font-weight:600">${t("gConnected")}</div>
+        ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
+        <div class="row">${gtok() ? "" : `<button class="btn ghost small" data-act="google">${t("reconnect")}</button>`}<button class="btn ghost small" data-act="gDisconnect">${t("gDisconnect")}</button></div>`
+      : `<button class="btn ghost" data-act="google">${t("gConnect")}</button>`}<div class="small muted">${t("gNote")}</div></section>` : ""}
     <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
       <button class="btn ghost" data-act="sampleSee">${t("sampleSee")}</button>
       <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+}
+
+function habitsCard() {
+  const on = habitsOn(), hs = activeHabits(), names = new Set(hs.map((h) => h.name));
+  return `<section class="card stack"><h2>${t("habitsTitle")}</h2>
+    <label class="row" style="font-weight:600"><input type="checkbox" data-act="habitsToggle" ${S.settings.habits_enabled || S.sample ? "checked" : ""} ${S.sample ? "disabled" : ""}>${t("habitsToggle")}</label>
+    <div class="small muted">${t("habitsNote")}</div>
+    ${on ? `<div class="list">${hs.map((h) => `<div class="item" style="grid-template-columns:28px 1fr auto"><span>${esc(h.emoji || "•")}</span><span class="title">${esc(h.name)}</span><button class="link small" data-act="habitDel" data-id="${h.id}">${t("habitRemove")}</button></div>`).join("")}</div>
+      <div class="addrow" style="grid-template-columns:64px 1fr auto"><input type="text" id="habitEmoji" placeholder="🙂" maxlength="4" style="text-align:center"><input type="text" id="habitName" placeholder="${t("habitNamePh")}"><button class="btn" data-act="habitAdd">${t("habitAdd")}</button></div>
+      <div class="small muted">${t("habitSuggest")}</div>
+      <div class="chips">${t("habitSugs").filter(([, n]) => !names.has(n)).map(([e, n]) => `<button class="chip" data-act="habitSug" data-e="${e}" data-n="${esc(n)}">${e} ${esc(n)}</button>`).join("")}</div>` : ""}
+  </section>`;
 }
 
 // ---------- push reminders ----------
@@ -487,14 +621,14 @@ async function enablePush() {
   const { error } = await sb.from("push_subscriptions").upsert({ endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: "endpoint" });
   if (error) return toast(error.message, true);
   S.pushSub = sub;
-  await saveSettings({ push_checkin: true, push_journal: true });
+  await saveSettings({ push_checkin: true, push_journal: true, push_weekly: true });
   testPush();
 }
 async function disablePush() {
   if (S.pushSub) { await sb.from("push_subscriptions").delete().eq("endpoint", S.pushSub.endpoint); await S.pushSub.unsubscribe().catch(() => {}); }
   S.pushSub = null;
   const { count } = await sb.from("push_subscriptions").select("id", { count: "exact", head: true });
-  if (!count) await saveSettings({ push_checkin: false, push_journal: false }); else render();
+  if (!count) await saveSettings({ push_checkin: false, push_journal: false, push_weekly: false }); else render();
 }
 async function testPush() {
   const { data: { session } } = await sb.auth.getSession();
@@ -508,6 +642,7 @@ function notifCard() {
     ${on ? `<div class="small" style="color:var(--accent);font-weight:600">${t("notifActive")}</div>
       <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_checkin" ${st.push_checkin ? "checked" : ""}>${t("pushCheckin")}</label>
       <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_journal" ${st.push_journal ? "checked" : ""}>${t("pushJournal")}</label>
+      <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_weekly" ${st.push_weekly ? "checked" : ""}>${t("pushWeekly")}</label>
       <div class="row"><button class="btn ghost small" data-act="pushTest">${t("notifTest")}</button><button class="btn ghost small" data-act="pushOff">${t("notifOff")}</button></div>`
     : `<button class="btn" data-act="pushOn">${t("notifOn")}</button>${IOS && !STANDALONE ? `<div class="small muted">${t("notifIos")}</div>` : ""}`}
     <div class="row"><span class="small">${t("checkinAt")}</span><input type="time" id="setCk" value="${(st.checkin_reminder || "").slice(0, 5)}" style="width:auto"><span class="small">${t("journalAt")}</span><input type="time" id="setJr" value="${(st.journal_reminder || "").slice(0, 5)}" style="width:auto"></div>
@@ -522,15 +657,18 @@ function sampleData() {
     : ["Coffee with a friend", "Long study day", "Walk by the river", "Lazy day with the cat", "Finished a practice exam!", "Quiet day at home", "Dinner out", "Busy day at the clinic", "Went to yoga", "Called mom"];
   const bodies = ko ? ["오늘은 생각보다 잘 버텼다. 공부한 만큼 조금씩 쌓이는 느낌.", "피곤했지만 산책하고 나니 머리가 맑아졌다.", "친구랑 얘기하니까 마음이 가벼워졌다. 자주 연락해야지.", "계획한 걸 다 못 했지만 괜찮다. 내일 다시."]
     : ["Held up better than I expected today. The studying is slowly adding up.", "Tired, but the walk cleared my head.", "Talking with a friend made everything feel lighter. Should call more often.", "Didn't finish everything I planned, and that's okay. Tomorrow again."];
+  const habits = (ko ? [["📚", "공부"], ["🏃", "운동"], ["👯", "친구 만남"]] : [["📚", "Studied"], ["🏃", "Exercised"], ["👯", "Saw friends"]])
+    .map(([emoji, name], i) => ({ id: "sh" + i, name, emoji, active: true, created_at: add(td, -85) }));
   const days = [], journal = [];
   for (let i = 2; i <= 80; i++) {
     if (i > 8 && r() < 0.07) continue; // keep the last week full so weekly insights look lived-in
     const day = add(td, -i), dow = parse(day).getDay(), wrote = i <= 45 && r() < 0.45;
-    let x = 5.6 + (dow === 0 || dow === 6 ? 1.1 : 0) + (dow === 3 ? 0.6 : 0) + (wrote ? 0.6 : 0) + (r() - 0.5) * 3.2;
+    const did = { sh0: r() < 0.55, sh1: r() < 0.35, sh2: (dow === 5 || dow === 6) ? r() < 0.6 : r() < 0.15 };
+    let x = 5.4 + (dow === 0 || dow === 6 ? 0.7 : 0) + (wrote ? 0.4 : 0) + (did.sh0 ? 0.5 : 0) + (did.sh1 ? 0.9 : 0) + (did.sh2 ? 0.8 : 0) + (r() - 0.5) * 3;
     if (r() < 0.06) x -= 2.5;
     const rank = Math.max(2, Math.min(9, Math.round(x)));
     const mood = rank >= 8 ? pick(["great", "good"]) : rank >= 6 ? pick(["good", "calm", "good"]) : rank === 5 ? pick(["calm", "tired"]) : pick(["tired", "stressed", "sad"]);
-    days.push({ id: "sd" + i, day, rank, mood, note: r() < 0.8 ? pick(notes) : null });
+    days.push({ id: "sd" + i, day, rank, mood, note: r() < 0.8 ? pick(notes) : null, habits: Object.fromEntries(Object.entries(did).filter(([, v]) => v)) });
     if (wrote) journal.push({ id: "sj" + i, day, kind: "evening", prompt: PROMPTS[lang()][i % PROMPTS.en.length], body: pick(bodies), created_at: day + "T21:30:00" });
   }
   const at = (d, h) => new Date(`${d}T${h}:00`).toISOString();
@@ -541,12 +679,14 @@ function sampleData() {
     { id: "st4", title: ko ? "도서관 책 반납" : "Return library books", status: "done", done_at: new Date().toISOString(), sort_order: 4 },
     { id: "st5", title: ko ? "요가" : "Yoga", due_date: add(td, 3), scheduled_start: at(add(td, 3), "18:30"), scheduled_end: at(add(td, 3), "19:30"), status: "open", sort_order: 5 },
   ];
-  return { days: days.sort((a, b) => b.day.localeCompare(a.day)), journal, tasks };
+  return { days: days.sort((a, b) => b.day.localeCompare(a.day)), journal, tasks, habits };
 }
-// Same math as public.insights() in the database, run on the example data.
-function computeInsights(days, journal, tasks, td = today()) {
-  const d = days.filter((x) => x.rank != null), avg = (a) => (a.length ? +(a.reduce((s, x) => s + x.rank, 0) / a.length).toFixed(2) : null);
-  const between = (x, a, b) => x.day >= a && x.day <= b;
+// Same math as public.insights() in the database (v2: shrinkage toward her usual), run on the example data.
+function computeInsights(days = S.days, journal = S.journal, tasks = S.tasks, habits = S.habits, td = today()) {
+  const K = 3, d = days.filter((x) => x.rank != null), sum = (a) => a.reduce((s, x) => s + x.rank, 0);
+  const avg = (a) => (a.length ? +(sum(a) / a.length).toFixed(2) : null), between = (x, a, b) => x.day >= a && x.day <= b;
+  const d90 = d.filter((x) => between(x, add(td, -90), add(td, -1))), mu = d90.length ? sum(d90) / d90.length : 5;
+  const shrunk = (a) => (sum(a) + K * mu) / (a.length + K);
   const y = d.find((x) => x.day === add(td, -1)), w = d.filter((x) => between(x, add(td, -7), add(td, -1))), pw = d.filter((x) => between(x, add(td, -14), add(td, -8)));
   const m30 = d.filter((x) => between(x, add(td, -30), add(td, -1)));
   const set = new Set(d.map((x) => x.day)); let streak = 0;
@@ -555,42 +695,49 @@ function computeInsights(days, journal, tasks, td = today()) {
   const evening = new Set(journal.filter((j) => j.kind === "evening").map((j) => j.day));
   const iso8 = (s) => { const g = parse(s).getDay(); return g === 0 ? 7 : g; };
   const by = (arr, key) => arr.reduce((m, x) => ((m[key(x)] ||= []).push(x), m), {});
-  const d90 = d.filter((x) => x.day >= add(td, -90)), d60 = d.filter((x) => x.day >= add(td, -60));
-  const wd = Object.entries(by(d90, (x) => iso8(x.day))).filter(([, a]) => a.length >= 3).map(([k, a]) => ({ dow: +k, avg: avg(a), n: a.length })).sort((a, b) => a.dow - b.dow);
-  const md = Object.entries(by(d90.filter((x) => x.mood), (x) => x.mood)).filter(([, a]) => a.length >= 2).map(([k, a]) => ({ mood: k, avg: avg(a), n: a.length })).sort((a, b) => b.avg - a.avg);
-  const jw = d60.filter((x) => evening.has(x.day)), jo = d60.filter((x) => !evening.has(x.day));
+  const r2 = (x) => +x.toFixed(2);
+  const wd = Object.entries(by(d90, (x) => iso8(x.day))).filter(([, a]) => a.length >= 3).map(([k, a]) => ({ dow: +k, n: a.length, avg: avg(a), lift: r2(shrunk(a) - mu) })).sort((a, b) => a.dow - b.dow);
+  const md = Object.entries(by(d90.filter((x) => x.mood), (x) => x.mood)).filter(([, a]) => a.length >= 3).map(([k, a]) => ({ mood: k, n: a.length, avg: avg(a), lift: r2(shrunk(a) - mu) })).sort((a, b) => b.avg - a.avg);
+  const d60 = d.filter((x) => between(x, add(td, -60), add(td, -1))), jw = d60.filter((x) => evening.has(x.day)), jo = d60.filter((x) => !evening.has(x.day));
+  const hb = (habits || []).filter((h) => h.active).map((h) => {
+    const since = String(h.created_at || td).slice(0, 10), pool = d90.filter((x) => x.day >= since);
+    const yes = pool.filter((x) => x.habits?.[h.id]), no = pool.filter((x) => !x.habits?.[h.id]);
+    return { id: h.id, name: h.name, emoji: h.emoji, n_with: yes.length, n_without: no.length, with: avg(yes), without: avg(no), lift: yes.length && no.length ? r2(shrunk(yes) - shrunk(no)) : null };
+  }).sort((a, b) => (b.lift ?? -99) - (a.lift ?? -99));
   const done = (a, b) => tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) >= a && iso(new Date(x.done_at)) < b).length;
-  const sorted = [...w].sort((a, b) => b.rank - a.rank || b.day.localeCompare(a.day)), low = [...w].sort((a, b) => a.rank - b.rank || b.day.localeCompare(a.day));
+  const hi = [...w].sort((a, b) => b.rank - a.rank || b.day.localeCompare(a.day)), lo = [...w].sort((a, b) => a.rank - b.rank || b.day.localeCompare(a.day));
   const moods = Object.fromEntries(Object.entries(by(w.filter((x) => x.mood), (x) => x.mood)).map(([k, a]) => [k, a.length]));
+  const pickDay = (x) => (x ? { day: x.day, rank: x.rank, note: x.note } : null);
   return {
+    mu: r2(mu), n90: d90.length, k: K,
     daily: { yesterday: y ? { rank: y.rank, mood: y.mood, note: y.note } : null, avg30: avg(m30), n30: m30.length, avg_all: avg(d), n_all: d.length, streak,
       tasks_today: tasks.filter((x) => x.status === "open" && (x.due_date === td || (x.scheduled_start && iso(new Date(x.scheduled_start)) === td))).length,
       overdue: tasks.filter((x) => x.status === "open" && x.due_date && x.due_date < td).length,
-      on_this_day: d.filter((x) => x.day === mAgo || x.day === yAgo).map((x) => ({ day: x.day, rank: x.rank, note: x.note })) },
-    weekly: { avg: avg(w), n: w.length, prev_avg: avg(pw), prev_n: pw.length, good_days: w.filter((x) => x.rank >= 6).length,
-      best: sorted[0] ? { day: sorted[0].day, rank: sorted[0].rank, note: sorted[0].note } : null, low: low[0] ? { day: low[0].day, rank: low[0].rank, note: low[0].note } : null,
-      moods: Object.keys(moods).length ? moods : null, journal_days: [...evening].filter((x) => x >= add(td, -7) && x <= add(td, -1)).length,
+      on_this_day: d.filter((x) => x.day === mAgo || x.day === yAgo).map(pickDay) },
+    weekly: { avg: avg(w), n: w.length, prev_avg: avg(pw), prev_n: pw.length, good_days: w.filter((x) => x.rank >= 6).length, best: pickDay(hi[0]), low: pickDay(lo[0]),
+      moods: Object.keys(moods).length ? moods : null, journal_days: [...evening].filter((x) => between({ day: x }, add(td, -7), add(td, -1))).length,
       tasks_done: done(add(td, -7), td), tasks_done_prev: done(add(td, -14), add(td, -7)) },
     patterns: { weekday: wd.length ? wd : null, mood: md.length ? md : null,
-      journal: { with: avg(jw), without: avg(jo), n_with: jw.length, n_without: jo.length }, journal_total: evening.size },
+      journal: { n_with: jw.length, n_without: jo.length, with: avg(jw), without: avg(jo), lift: jw.length && jo.length ? r2(shrunk(jw) - shrunk(jo)) : null },
+      journal_total: evening.size, habits: hb.length ? hb : null },
   };
 }
 function enterSample() {
   if (S.sample) return;
-  S.real = { days: S.days, journal: S.journal, tasks: S.tasks, ins: S.ins };
-  Object.assign(S, sampleData()); S.ins = computeInsights(S.days, S.journal, S.tasks); S.sample = true;
+  S.real = { days: S.days, journal: S.journal, tasks: S.tasks, habits: S.habits, ins: S.ins, events: S.events };
+  Object.assign(S, sampleData()); S.events = []; S.ins = computeInsights(); S.sample = true;
 }
 function exitSample() {
   if (!S.sample) return;
   Object.assign(S, S.real); S.real = null; S.sample = false;
 }
-const sampleRefresh = () => { S.ins = computeInsights(S.days, S.journal, S.tasks); toast(t("sampleNote")); render(); };
+const sampleRefresh = () => { S.ins = computeInsights(); toast(t("sampleNote")); render(); };
 
 // ---------- tutorial ----------
 const TOUR = [
   { v: "today" }, { v: "today", sel: ".ranks", alt: ".week" }, { v: "today", sel: "#newTask" },
   { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".heat" },
-  { v: "insights", sel: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
+  { v: "insights", sel: ".tiles", alt: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
 ];
 function startTour(i = 0) { enterSample(); S.tour = i; S.view = TOUR[i].v; render(); window.scrollTo(0, 0); }
 function drawTour() {
@@ -650,6 +797,12 @@ function sheetWeekly() {
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
+  if (act === "habit") { toggleHabit(d.day, d.h); return; }
+  if (act === "habitsToggle") { saveSettings({ habits_enabled: el.checked }); return; }
+  if (act === "habitAdd") { addHabit($("#habitName").value, $("#habitEmoji").value.trim()); return; }
+  if (act === "habitSug") { addHabit(d.n, d.e); return; }
+  if (act === "habitDel") { removeHabit(d.id); return; }
+  if (act === "gDisconnect") { disconnectGoogle(); return; }
   if (act === "pushOn") { enablePush(); return; }
   if (act === "pushOff") { disablePush(); return; }
   if (act === "pushTest") { testPush(); return; }
