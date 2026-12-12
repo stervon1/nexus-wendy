@@ -32,7 +32,7 @@ const T = {
     tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
     sampleBanner: "Example data. Nothing you do here is saved.", sampleExit: "Exit examples", sampleSee: "See examples", sampleNote: "Example only, not saved.",
     tour: [
-      ["Hi Wendy! 👋", "A quick tour, about 1 minute. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
+      ["Hi Wendy! 👋", "A quick tour, about 1 minute. Tap ⓘ on any card later if you forget what it does. I filled the app with example days so you can see how it looks once you've used it a while. They disappear when the tour ends. Tap Next, or Skip anytime."],
       ["Rate yesterday", "Every morning, give yesterday a score from 1 to 9. 5 is an ordinary day: higher was better, lower was harder. Then pick a mood and write one line. It takes 10 seconds and it's the heart of the app."],
       ["Today's tasks", "Add anything you need to do here. Tap the circle when it's done."],
       ["Plan your week", "Tap Schedule on a task to give it a day and time. Your next 8 days show up here."],
@@ -53,7 +53,7 @@ const T = {
     howBody: "Your usual is your average rating over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are pulled toward your usual first (3 ordinary days are blended in), so a few lucky days can't make a big claim. Only differences of 0.3 or more show up, and each row says how many days it's based on. It shows a pattern, not proof of what caused it.",
     habitsTitle: "Habits", habitsToggle: "Track habits", habitsNote: "Optional. Pick things to tap in your check-in. After a few weeks, Insights shows how your days change with each one.",
     habitAdd: "Add", habitNamePh: "Something to track", habitSuggest: "Ideas", habitRemove: "Remove", pushWeekly: "Sunday: weekly recap",
-    habitSugs: [["📚", "Studied"], ["🏃", "Exercised"], ["🧘", "Yoga"], ["👯", "Saw friends"], ["🏥", "Clinic shift"], ["😴", "Slept 7h+"], ["☕", "Coffee"], ["📵", "Less phone"]],
+    habitSugs: [["📚", "Studied"], ["🏥", "Clinic shift"], ["🐱", "Time with Salmon"], ["🏃", "Exercised"], ["☕", "Café time"], ["📞", "Called family"], ["👯", "Saw friends"], ["😴", "Slept 7h+"], ["📵", "Less phone"]],
     remindNote: "Times are in your phone's time zone.", notif: "Reminders", notifOn: "Turn on reminders", notifOff: "Turn off on this device",
     notifTest: "Send a test", notifSent: "Sent. Check your notifications.", notifNone: "No device is signed up yet.",
     notifDenied: "Notifications are blocked. Allow them for this site in your browser settings, then try again.",
@@ -99,7 +99,7 @@ const T = {
     tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
     sampleBanner: "예시 데이터예요. 여기서 한 건 저장되지 않아요.", sampleExit: "예시 나가기", sampleSee: "예시 보기", sampleNote: "예시라서 저장되지 않아요.",
     tour: [
-      ["누나, 안녕하세요! 👋", "1분 정도 같이 둘러볼게요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
+      ["누나, 안녕하세요! 👋", "1분 정도 같이 둘러볼게요. 나중에 헷갈리면 카드마다 있는 ⓘ를 누르면 돼요. 한동안 쓰면 어떻게 보이는지 볼 수 있게 예시 기록을 채워 놨어요. 튜토리얼이 끝나면 사라져요. 다음을 누르거나 언제든 건너뛰어도 돼요."],
       ["어제 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날이고, 높을수록 좋은 날, 낮을수록 힘든 날이에요. 그리고 기분 고르고 한 줄 쓰면 끝. 10초면 되고 이 앱의 핵심이에요."],
       ["오늘 할 일", "해야 할 일을 여기에 추가하세요. 끝나면 동그라미를 누르면 돼요."],
       ["한 주 계획", "할 일에서 \"일정 잡기\"를 누르면 날짜랑 시간을 정할 수 있어요. 앞으로 8일이 여기 보여요."],
@@ -120,7 +120,7 @@ const T = {
     howBody: "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평소 쪽으로 당겨요 (평범한 날 3일을 섞어요). 그래서 운 좋은 며칠만으로 큰 결론이 나오지 않아요. 0.3 이상 차이만 보여주고, 몇 일을 기준으로 했는지도 같이 보여줘요. 원인이 아니라 패턴이에요.",
     habitsTitle: "습관", habitsToggle: "습관 기록하기", habitsNote: "선택 사항이에요. 체크인에서 누를 항목을 골라요. 몇 주 지나면 인사이트에서 각 습관에 따라 하루가 어떻게 달라지는지 보여줘요.",
     habitAdd: "추가", habitNamePh: "기록할 것", habitSuggest: "추천", habitRemove: "삭제", pushWeekly: "일요일: 주간 정리",
-    habitSugs: [["📚", "공부"], ["🏃", "운동"], ["🧘", "요가"], ["👯", "친구 만남"], ["🏥", "병원 근무"], ["😴", "7시간 이상 수면"], ["☕", "커피"], ["📵", "휴대폰 덜 보기"]],
+    habitSugs: [["📚", "공부"], ["🏥", "병원 근무"], ["🐱", "Salmon이랑 시간"], ["🏃", "운동"], ["☕", "카페"], ["📞", "가족과 통화"], ["👯", "친구 만남"], ["😴", "7시간 이상 수면"], ["📵", "휴대폰 덜 보기"]],
     remindNote: "휴대폰 시간대 기준이에요.", notif: "알림", notifOn: "알림 켜기", notifOff: "이 기기에서 알림 끄기",
     notifTest: "테스트 알림 보내기", notifSent: "보냈어요. 알림을 확인해 보세요.", notifNone: "아직 등록된 기기가 없어요.",
     notifDenied: "알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시 해 주세요.",
@@ -149,10 +149,14 @@ const T = {
 const PROMPTS = {
   en: ["What made today feel like today?", "What are you grateful for right now?", "What drained you, and what refilled you?",
     "What did you learn about yourself today?", "What would you do differently?", "Who made your day better?",
-    "What are you looking forward to tomorrow?", "What small win deserves credit?", "What is still on your mind?"],
+    "What are you looking forward to tomorrow?", "What small win deserves credit?", "What is still on your mind?",
+    "What did you learn today, at the clinic or in your studies?", "What's one step you took toward vet school this week?", "What did Salmon do today that made you smile?",
+    "What felt like home today?", "Which animal or case stuck with you today, and why?", "What would you tell yourself from a year ago?"],
   ko: ["오늘을 오늘답게 만든 건 뭐였어요?", "지금 감사한 건 뭐예요?", "무엇이 지치게 했고, 무엇이 힘이 됐어요?",
     "오늘 나에 대해 새로 안 건?", "다시 한다면 다르게 하고 싶은 건?", "누가 하루를 더 좋게 만들어 줬어요?",
-    "내일 기대되는 건 뭐예요?", "칭찬받아야 할 작은 성공은?", "아직 마음에 남아 있는 건?"],
+    "내일 기대되는 건 뭐예요?", "칭찬받아야 할 작은 성공은?", "아직 마음에 남아 있는 건?",
+    "오늘 병원이나 공부에서 새로 배운 건?", "이번 주 수의대를 향해 한 걸음 나아간 게 있다면?", "오늘 Salmon 때문에 웃은 순간은?",
+    "오늘 집처럼 편안했던 순간은?", "오늘 기억에 남는 동물이나 케이스는? 왜요?", "1년 전의 나에게 해 주고 싶은 말은?"],
 };
 const MOOD_KEYS = ["great", "good", "calm", "tired", "stressed", "sad"];
 
@@ -195,7 +199,7 @@ function applyTheme() {
   let th = localStorage.getItem("nw.theme") || "auto";
   if (th === "auto") th = matchMedia("(prefers-color-scheme: dark)").matches ? "midnight" : "paper";
   document.documentElement.dataset.theme = th;
-  document.documentElement.dataset.accent = localStorage.getItem("nw.accent") || "pink";
+  document.documentElement.dataset.accent = localStorage.getItem("nw.accent") || "salmon";
   document.documentElement.lang = lang();
 }
 
@@ -369,6 +373,67 @@ async function saveSettings(patch) {
   S.settings = data; localStorage.setItem("nw.lang", data.language); applyTheme(); render();
 }
 
+
+// ---------- help (every section explained, EN/KO) ----------
+const HELP_ORDER = ["today", "checkin", "plan", "tasks", "journal", "weekly", "days", "insights", "patterns", "habits", "reminders", "examples", "privacy"];
+const HELP = {
+  en: {
+    today: ["Today", "Your home screen. Rate yesterday if you haven't yet, see what's planned, check off tasks, and write tonight's reflection. Everything here also has its own tab."],
+    checkin: ["Rating a day", "Each morning, rate yesterday from 1 to 9. 5 is an ordinary day, 6 and up is a good day, and below 5 was a harder one. There's no wrong answer: it's your gut feeling about the whole day. Add a mood, any habits and one line so future you remembers what happened. You can change any day later from the Days tab."],
+    plan: ["Plan", "Your next 8 days. Add a task, then tap Schedule to give it a date and time. Tasks without a time wait in the To schedule list until you're ready. If Google Calendar is connected, your Google events show here too and anything you schedule is added to Google. Nothing is ever overwritten."],
+    tasks: ["Tasks", "Quick to-dos. Tap the circle when one is done and tap again to undo. Overdue tasks turn red, but they never disappear on their own."],
+    journal: ["Evening reflection", "After 5 PM a question shows up. Write as much or as little as you like, or tap Another question if tonight's doesn't fit. Entries stay in your account and you can edit them anytime."],
+    weekly: ["Weekly review", "Once a week, look back at the last 7 days next to your notes and the week ahead. Then write what went well, what was hard, and one thing to carry into next week. On Sunday evening a reminder can open it for you."],
+    days: ["Days", "Every day you rate becomes a colored square: orange and red were harder days, blue and green were good ones, gold is a 9. Tap any square to see or change that day."],
+    insights: ["Insights", "The tiles sum up your last 7 days. Patterns compare groups of days with your usual: a bar to the right (in your accent color) means those days tend to run higher, a blue bar to the left means lower. It's simple math on your own ratings. There's no AI, and nothing reads your journal text."],
+    patterns: ["How patterns are calculated", "Your usual is your average over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are blended with 3 ordinary days first, so a few lucky days can't make a big claim. Only differences of 0.3 or more appear, with the number of days behind each one. A pattern isn't proof of cause. It's a nudge to notice."],
+    habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, time with Salmon…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
+    reminders: ["Reminders", "Turn them on once on each device. Morning: a nudge to rate yesterday, skipped if you already did. Evening: a nudge to journal, skipped if you already wrote. Sunday 7 PM: your week in one look. Times follow your phone's time zone."],
+    examples: ["Examples", "Shows how the app looks after a couple of months of use, with made-up days. Nothing you tap in examples is saved, and your real data comes right back when you exit."],
+    privacy: ["Your privacy", "In the app, only your account can see your entries. Sterling built the app and runs the database, so technically he could see the data. He won't. Changing your password in Settings makes sure only you can sign in."],
+    guide: "How NEXUS works", guideIntro: "Everything in the app, one section at a time. Tap ⓘ anywhere for the same explanations.", back: "Back",
+    madeFor: "Made for Wendy by Sterling 🐟",
+  },
+  ko: {
+    today: ["오늘", "홈 화면이에요. 어제 점수를 아직 안 매겼다면 여기서 매기고, 오늘 계획을 보고, 할 일을 체크하고, 저녁 회고를 써요. 여기 있는 건 각자 탭에도 있어요."],
+    checkin: ["하루 점수 매기기", "매일 아침 어제 하루를 1부터 9까지 점수 매겨요. 5는 평범한 날, 6 이상은 좋은 날, 5 미만은 조금 힘들었던 날이에요. 정답은 없어요. 하루 전체에 대한 느낌 그대로면 돼요. 기분, 습관, 한 줄 메모를 남기면 나중에 그날을 기억하기 쉬워요. 지난 날도 '하루' 탭에서 언제든 고칠 수 있어요."],
+    plan: ["계획", "앞으로 8일이에요. 할 일을 추가하고 '일정 잡기'를 누르면 날짜와 시간을 정할 수 있어요. 시간이 없는 할 일은 준비될 때까지 '일정 잡을 것' 목록에 있어요. Google 캘린더를 연결하면 Google 일정도 여기 보이고, 여기서 잡은 일정은 Google에 추가돼요. 아무것도 덮어쓰지 않아요."],
+    tasks: ["할 일", "간단한 할 일 목록이에요. 끝나면 동그라미를 누르고, 다시 누르면 취소돼요. 기한이 지난 할 일은 빨간색이 되지만 저절로 사라지지는 않아요."],
+    journal: ["저녁 회고", "오후 5시 이후에 질문이 나와요. 길게 써도, 짧게 써도 괜찮아요. 오늘 질문이 안 맞으면 '다른 질문'을 눌러요. 기록은 본인 계정에 남고 언제든 고칠 수 있어요."],
+    weekly: ["주간 회고", "일주일에 한 번, 지난 7일을 메모와 다음 주 일정과 함께 돌아봐요. 그리고 잘된 것, 힘들었던 것, 다음 주에 가져갈 한 가지를 써요. 일요일 저녁 알림으로 바로 열 수도 있어요."],
+    days: ["하루", "점수 매긴 날은 색깔 칸이 돼요. 주황색과 빨간색은 힘들었던 날, 파란색과 초록색은 좋은 날, 금색은 9점이에요. 칸을 누르면 그날을 보거나 고칠 수 있어요."],
+    insights: ["인사이트", "위의 칸들은 지난 7일 요약이에요. 패턴은 어떤 날들을 평소와 비교해요. 오른쪽 막대(강조색)는 그런 날이 평소보다 높은 편, 왼쪽 파란색 막대는 낮은 편이라는 뜻이에요. 본인 점수로 하는 간단한 계산이에요. AI는 없고, 일기 내용은 아무것도 읽지 않아요."],
+    patterns: ["패턴은 어떻게 계산하나요", "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평범한 날 3일을 섞어서, 운 좋은 며칠만으로 큰 결론이 나오지 않게 해요. 0.3 이상 차이만, 몇 일을 기준으로 했는지와 함께 보여줘요. 패턴은 원인의 증거가 아니라 한번 눈여겨보라는 신호예요."],
+    habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, Salmon이랑 시간…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
+    reminders: ["알림", "기기마다 한 번씩 켜요. 아침: 어제 점수 알림 (이미 했으면 안 와요). 저녁: 일기 알림 (이미 썼으면 안 와요). 일요일 저녁 7시: 한 주 요약. 시간은 휴대폰 시간대를 따라요."],
+    examples: ["예시", "두어 달 쓰고 나면 앱이 어떻게 보이는지, 만들어 낸 날들로 보여줘요. 예시에서 누른 건 저장되지 않고, 나가면 진짜 기록이 그대로 돌아와요."],
+    privacy: ["개인정보", "앱 안에서는 본인 계정만 기록을 볼 수 있어요. 앱을 만든 Sterling이 데이터베이스를 관리해서 기술적으로는 볼 수 있지만, 보지 않을 거예요. 설정에서 비밀번호를 바꾸면 본인만 로그인할 수 있어요."],
+    guide: "앱 사용 설명서", guideIntro: "앱의 모든 기능을 하나씩 설명해요. 어디서든 ⓘ를 누르면 같은 설명을 볼 수 있어요.", back: "뒤로",
+    madeFor: "Sterling이 Wendy를 위해 만들었어요 🐟",
+  },
+};
+const H = (k) => HELP[lang()][k] ?? HELP.en[k];
+function greet() {
+  const h = new Date().getHours(), n = S.settings?.display_name, ko = lang() === "ko";
+  const g = ko ? (h < 5 ? "아직 안 잤어요?" : h < 12 ? "좋은 아침이에요" : h < 17 ? "좋은 오후예요" : "좋은 저녁이에요")
+    : (h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
+  return esc(ko ? (n ? `${n}, ${g}` : g) : n ? `${g}, ${n}${h < 5 ? "?" : ""}` : g + (h < 5 ? "?" : ""));
+}
+const help = (k) => `<button class="help" data-act="help" data-k="${k}" aria-label="${esc(H(k)[0])}">i</button>`;
+const hh = (title, k, right = "") => `<h2><span class="h2t">${title}${k ? help(k) : ""}</span>${right}</h2>`;
+const head = (title, k, right = "") => `<div class="head spread"><h1 class="h1t">${title}${k ? help(k) : ""}</h1>${right}</div>`;
+function sheetHelp(k) {
+  const [title, body] = H(k);
+  openSheet(`<h3>${esc(title)}</h3><div class="helpbody">${esc(body)}</div>${k === "insights" ? `<div class="helpbody muted">${esc(H("patterns")[1])}</div>` : ""}
+    <div class="row"><button class="btn ghost" data-act="close">${lang() === "ko" ? "알겠어요" : "Got it"}</button><button class="link" data-act="guide">${esc(H("guide"))} ›</button></div>`);
+}
+function vGuide() {
+  return `${head(esc(H("guide")), null, `<button class="btn ghost small" data-act="go" data-v="settings">${esc(H("back"))}</button>`)}
+    <div class="small muted">${esc(H("guideIntro"))}</div>
+    <div class="guide">${HELP_ORDER.map((k) => `<section class="card"><h2>${esc(H(k)[0])}</h2><div class="helpbody">${esc(H(k)[1])}</div></section>`).join("")}</div>
+    <div class="small muted" style="text-align:center;margin-top:8px">${esc(H("madeFor"))}</div>`;
+}
+
 // ---------- views ----------
 const ICONS = {
   today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -389,8 +454,8 @@ function render() {
   if (!S.loaded) { $("#main").innerHTML = `<div class="loading">…</div>`; return; }
   nav();
   setTimeout(drawTour, 0);
-  const bar = S.sample ? `<div class="samplebar"><span>${t("sampleBanner")}</span>${S.tour == null ? `<button class="btn small" data-act="sampleExit">${t("sampleExit")}</button>` : ""}</div>` : "";
-  $("#main").innerHTML = `<div class="page">${bar}${({ today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
+  const bar = S.sample ? `<div class="samplebar"><span>${t("sampleBanner")} ${help("examples")}</span>${S.tour == null ? `<button class="btn small" data-act="sampleExit">${t("sampleExit")}</button>` : ""}</div>` : "";
+  $("#main").innerHTML = `<div class="page">${bar}${({ guide: vGuide, today: vToday, insights: vInsights, calendar: vCalendar, journal: vJournal, days: vDays, settings: vSettings })[S.view]()}</div>`;
 }
 
 function rankPicker(day, sel) {
@@ -409,7 +474,7 @@ function habitChips(day) {
 }
 function checkinCard(day, label) {
   const row = dayRow(day);
-  return `<section class="card stack"><h2>${t("checkin")} <span class="muted small">${fmtDay(day)}</span></h2>
+  return `<section class="card stack">${hh(t("checkin"), "checkin", `<span class="muted small">${fmtDay(day)}</span>`)}
     <div class="prompt">${t("howWas", label)}</div>
     ${rankPicker(day, row?.rank)}
     <label class="f">${t("mood")}${moodChips(day, row?.mood)}</label>
@@ -429,7 +494,7 @@ function eventsCard(days, title) {
     return (days.length > 1 ? `<div class="dayh">${d === today() ? t("today") : fmtDay(d)}</div>` : "") + (all.map((x) => x.html).join("") || `<div class="empty">${t("noEvents")}</div>`);
   }).join("");
   const foot = days.length > 1 && GOOGLE && !gtok() ? `<div class="small muted" style="margin-top:8px">${t(localStorage.getItem("nw.gconnected") ? "gExpired" : "calOff")}${localStorage.getItem("nw.gconnected") ? ` <button class="link small" data-act="google">${t("reconnect")}</button>` : ""}</div>` : "";
-  return `<section class="card"><h2>${title}</h2>${blocks || `<div class="empty">${t("noEvents")}</div>`}${foot}</section>`;
+  return `<section class="card">${hh(title, "plan")}${blocks || `<div class="empty">${t("noEvents")}</div>`}${foot}</section>`;
 }
 function taskRow(x) {
   const late = x.due_date && x.due_date < today();
@@ -442,29 +507,29 @@ function taskRow(x) {
 function tasksCard(filter, title, withAdd = true) {
   const doneToday = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === today() && filter(x));
   const open = S.tasks.filter((x) => x.status === "open" && filter(x));
-  return `<section class="card"><h2>${title}</h2><div class="list">${[...open, ...doneToday].map(taskRow).join("") || `<div class="empty">${t("noTasks")}</div>`}</div>
+  return `<section class="card">${hh(title, "tasks")}<div class="list">${[...open, ...doneToday].map(taskRow).join("") || `<div class="empty">${t("noTasks")}</div>`}</div>
     ${withAdd ? `<div class="addrow"><input type="text" id="newTask" placeholder="${t("addTask")}"><button class="btn" data-act="addTask">${t("add")}</button></div>` : ""}</section>`;
 }
 function journalPrompt() {
   const p = PROMPTS[lang()][S.promptIx % PROMPTS.en.length];
   const done = S.journal.find((j) => j.day === today() && j.kind === "evening");
-  return `<section class="card stack"><h2>${t("evening")}${done ? ` <span class="small" style="color:var(--accent)">${t("saved")}</span>` : ""}</h2>
+  return `<section class="card stack">${hh(t("evening"), "journal", done ? `<span class="small" style="color:var(--accent)">${t("saved")}</span>` : "")}
     <div class="prompt">${esc(done?.prompt || p)}</div>
     ${done ? `<div class="entry"><div class="body">${esc(done.body)}</div></div><button class="btn ghost small" data-act="openEntry" data-id="${done.id}">${t("edit")}</button>`
       : `<div class="row"><button class="btn" data-act="write" data-kind="evening">${t("write")}</button><button class="link" data-act="nextPrompt">${t("newPrompt")}</button></div>`}</section>`;
 }
 function vToday() {
   const y = add(today(), -1), hour = new Date().getHours();
-  const hi = `<div class="head"><h1>${t("hi", S.settings.display_name)}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
+  const hi = `<div class="head"><h1 class="h1t">${greet()}${help("today")}</h1><div class="sub">${parse(today()).toLocaleDateString(loc(), { weekday: "long", month: "long", day: "numeric" })}</div></div>`;
   const left = [rankOn(y) == null ? checkinCard(y, t("yesterday")) : "", eventsCard([today()], t("plan")),
     tasksCard((x) => !x.due_date || x.due_date <= today() || (x.scheduled_start && iso(new Date(x.scheduled_start)) === today()), t("tasks"))].join("");
-  const right = [S.ins?.daily?.n_all ? `<section class="card"><h2>${t("insights")} <button class="link small" data-act="go" data-v="insights">${t("seeAll")} ›</button></h2><div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
+  const right = [S.ins?.daily?.n_all ? `<section class="card">${hh(t("insights"), "insights", `<button class="link small" data-act="go" data-v="insights">${t("seeAll")} ›</button>`)}<div class="stack">${dailyInsights()}</div></section>` : "", hour >= 17 ? journalPrompt() : "", weekStrip(), hour < 17 ? journalPrompt() : ""].join("");
   return hi + `<div class="panes"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 function weekStrip() {
   const ds = Array.from({ length: 7 }, (_, i) => add(today(), i - 7));
   const rs = ds.map(rankOn).filter((r) => r != null);
-  return `<section class="card"><h2>${t("lastWeek")} <span class="muted small">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span></h2>
+  return `<section class="card">${hh(t("lastWeek"), "days", `<span class="muted small">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span>`)}
     <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${r != null ? rankColor(r) : "var(--muted)"}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
 }
 
@@ -526,26 +591,26 @@ function patternCard() {
   const body = rows.length ? rows.map((r) => {
     const pct = Math.min(50, (Math.abs(r.lift) / 2) * 50), pos = r.lift > 0;
     return `<div class="prow"><div class="pl"><div class="pn">${r.label}</div><div class="small muted">${r.kind} · ${r.sub}</div></div>
-      <div class="pbar"><i class="mid"></i><b style="${pos ? `left:50%;width:${pct}%;background:var(--accent)` : `right:50%;width:${pct}%;background:var(--amber)`}"></b></div>
-      <div class="pv" style="color:${pos ? "var(--accent)" : "var(--amber)"}">${sgn(r.lift)}</div></div>`;
+      <div class="pbar"><i class="mid"></i><b style="${pos ? `left:50%;width:${pct}%;background:var(--accent)` : `right:50%;width:${pct}%;background:var(--blue)`}"></b></div>
+      <div class="pv" style="color:${pos ? "var(--accent)" : "var(--blue)"}">${sgn(r.lift)}</div></div>`;
   }).join("") : `<div class="empty">${n >= 14 ? t("noPatterns") : t("notYet")}</div>`;
-  return `<section class="card"><h2>${t("patterns")}${mu != null && n ? ` <span class="muted small">${t("vsUsual", (+mu).toFixed(1))}</span>` : ""}</h2>${body}
+  return `<section class="card">${hh(t("patterns"), "patterns", mu != null && n ? `<span class="muted small">${t("vsUsual", (+mu).toFixed(1))}</span>` : "")}${body}
     <details class="how"><summary>${t("howTitle")}</summary><div class="small">${t("howBody")}</div></details></section>`;
 }
 function vInsights() {
-  return `<div class="head"><h1>${t("insights")}</h1></div>${weekTiles()}<div class="panes"><div class="col">
+  return `${head(t("insights"), "insights")}${weekTiles()}<div class="panes"><div class="col">
     ${patternCard()}
     <section class="card"><h2>${t("dailyIns")}</h2><div class="stack">${dailyInsights()}</div></section></div>
-    <div class="col"><section class="card"><h2>${t("weeklyIns")}</h2><div class="stack">${weeklyInsights()}</div></section>${weekStrip()}</div></div>`;
+    <div class="col"><section class="card">${hh(t("weeklyIns"), "weekly")}<div class="stack">${weeklyInsights()}</div></section>${weekStrip()}</div></div>`;
 }
 function vCalendar() {
   const ds = Array.from({ length: 8 }, (_, i) => add(today(), i));
-  return `<div class="head"><h1>${t("plan")}</h1></div><div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
+  return `${head(t("plan"), "plan")}<div class="panes"><div class="col">${eventsCard(ds, t("nextWeek"))}</div>
     <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"), false)}</div></div>`;
 }
 function vJournal() {
   const ents = S.journal.filter((j) => j.kind !== "weekly");
-  return `<div class="head spread"><h1>${t("journal")}</h1><button class="btn ghost" data-act="weekly">${t("weekly")}</button></div>
+  return `${head(t("journal"), "journal", `<button class="btn ghost" data-act="weekly">${t("weekly")}</button>`)}
     <div class="panes"><div class="col">${journalPrompt()}</div>
     <div class="col"><section class="card"><h2>${t("entries")}</h2>${S.journal.map((j) => `<div class="entry" data-act="openEntry" data-id="${j.id}" style="cursor:pointer">
       <div class="spread small muted"><span>${fmtDay(j.day)}${j.kind === "weekly" ? ` · ${t("weekly")}` : ""}</span><b style="color:${rankColor(rankOn(j.day))}">${rankOn(j.day) ?? ""}</b></div>
@@ -561,7 +626,7 @@ function heatmap(year) {
 }
 function vDays() {
   const yr = new Date().getFullYear(), rs = S.days.filter((d) => d.day.startsWith(String(yr)) && d.rank != null).map((d) => d.rank);
-  return `<div class="head"><h1>${t("days")}</h1></div><div class="panes"><div class="col">
+  return `${head(t("days"), "days")}<div class="panes"><div class="col">
     <section class="card"><h2>${t("year")} ${yr}</h2>${heatmap(yr)}<div class="spread small muted" style="margin-top:8px"><span>${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.filter((r) => r >= 6).length} ${t("goodDays")}</span>
     <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 9</span></div></section>
     ${checkinCard(today(), lang() === "ko" ? "오늘" : "today")}</div>
@@ -569,13 +634,13 @@ function vDays() {
       <span class="muted small">${fmtDay(d.day)}</span><span>${esc(d.note || "")}${d.mood ? ` <span class="muted small">· ${t("moods")[MOOD_KEYS.indexOf(d.mood)] ?? ""}</span>` : ""}</span><b style="color:${rankColor(d.rank)}">${d.rank ?? ""}</b></div>`).join("") || `<div class="empty">${t("notRanked")}</div>`}</div></section></div></div>`;
 }
 function vSettings() {
-  const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "pink";
+  const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "salmon";
   const chosen = st.calendars?.length ? st.calendars : S.cals.filter((c) => c.primary || c.selected).map((c) => c.id);
-  return `<div class="head"><h1>${t("settings")}</h1></div><div class="panes"><div class="col"><section class="card stack">
+  return `${head(t("settings"), null, `<button class="btn ghost small" data-act="guide">${esc(H("guide"))}</button>`)}<div class="panes"><div class="col"><section class="card stack">
     <label class="f">${t("name")}<input type="text" id="setName" value="${esc(st.display_name)}" placeholder="Wendy"></label>
     <label class="f">${t("language")}<div class="chips">${[["en", "English"], ["ko", "한국어"]].map(([v, l]) => `<button class="chip ${st.language === v ? "on" : ""}" data-act="lang" data-v="${v}">${l}</button>`).join("")}</div></label>
     <label class="f">${t("theme")}<div class="chips">${[["auto", t("auto")], ["paper", t("light")], ["midnight", t("dark")]].map(([v, l]) => `<button class="chip ${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></label>
-    <label class="f">${t("accent")}<div class="chips">${[["pink", "●"], ["mint", "●"]].map(([v, l]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${v === "pink" ? "#D2557A" : "#0C9469"}">${l}</button>`).join("")}</div></label>
+    <label class="f">${t("accent")}<div class="chips">${[["salmon", "#E07A5F", "🐟"], ["pink", "#D2557A", ""], ["mint", "#0C9469", ""]].map(([v, c, e]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${c}">● ${e}</button>`).join("")}</div></label>
     <button class="btn" data-act="saveSettings">${t("save")}</button></section>
     ${habitsCard()}</div>
     <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>Google Calendar</h2>
@@ -583,16 +648,18 @@ function vSettings() {
         ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
         <div class="row">${gtok() ? "" : `<button class="btn ghost small" data-act="google">${t("reconnect")}</button>`}<button class="btn ghost small" data-act="gDisconnect">${t("gDisconnect")}</button></div>`
       : `<button class="btn ghost" data-act="google">${t("gConnect")}</button>`}<div class="small muted">${t("gNote")}</div></section>` : ""}
-    <section class="card stack"><h2>${t("account")}</h2><div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
+    <section class="card stack">${hh(t("account"), "privacy")}<div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
       <button class="btn ghost" data-act="replayTour">${t("showTour")}</button>
       <button class="btn ghost" data-act="sampleSee">${t("sampleSee")}</button>
-      <button class="btn ghost" data-act="signout">${t("signout")}</button></section></div></div>`;
+      <button class="btn ghost" data-act="guide">${esc(H("guide"))}</button>
+      <button class="btn ghost" data-act="signout">${t("signout")}</button></section>
+      <div class="small muted" style="text-align:center">${esc(H("madeFor"))}</div></div></div>`;
 }
 
 function habitsCard() {
   const on = habitsOn(), hs = activeHabits(), names = new Set(hs.map((h) => h.name));
-  return `<section class="card stack"><h2>${t("habitsTitle")}</h2>
+  return `<section class="card stack">${hh(t("habitsTitle"), "habits")}
     <label class="row" style="font-weight:600"><input type="checkbox" data-act="habitsToggle" ${S.settings.habits_enabled || S.sample ? "checked" : ""} ${S.sample ? "disabled" : ""}>${t("habitsToggle")}</label>
     <div class="small muted">${t("habitsNote")}</div>
     ${on ? `<div class="list">${hs.map((h) => `<div class="item" style="grid-template-columns:28px 1fr auto"><span>${esc(h.emoji || "•")}</span><span class="title">${esc(h.name)}</span><button class="link small" data-act="habitDel" data-id="${h.id}">${t("habitRemove")}</button></div>`).join("")}</div>
@@ -638,7 +705,7 @@ async function testPush() {
 }
 function notifCard() {
   const st = S.settings, on = !!S.pushSub;
-  return `<section class="card stack"><h2>${t("notif")}</h2>
+  return `<section class="card stack">${hh(t("notif"), "reminders")}
     ${on ? `<div class="small" style="color:var(--accent);font-weight:600">${t("notifActive")}</div>
       <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_checkin" ${st.push_checkin ? "checked" : ""}>${t("pushCheckin")}</label>
       <label class="row small" style="font-weight:500"><input type="checkbox" data-act="pushFlag" data-k="push_journal" ${st.push_journal ? "checked" : ""}>${t("pushJournal")}</label>
@@ -653,11 +720,11 @@ function notifCard() {
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function sampleData() {
   const r = rng(7), ko = lang() === "ko", td = today(), pick = (a) => a[Math.floor(r() * a.length)];
-  const notes = ko ? ["친구랑 커피", "공부 오래 한 날", "강변 산책", "고양이랑 뒹굴뒹굴", "모의고사 끝!", "집에서 조용한 하루", "맛있는 저녁 외식", "병원 일이 바빴어요", "요가 다녀옴", "엄마랑 통화"]
-    : ["Coffee with a friend", "Long study day", "Walk by the river", "Lazy day with the cat", "Finished a practice exam!", "Quiet day at home", "Dinner out", "Busy day at the clinic", "Went to yoga", "Called mom"];
+  const notes = ko ? ["친구랑 카페", "공부 오래 한 날", "강변 산책", "Salmon이랑 뒹굴뒹굴", "모의고사 끝!", "집에서 조용한 하루", "맛있는 저녁 외식", "병원이 정신없이 바빴어요", "어려운 케이스 잘 끝남", "엄마랑 영상통화"]
+    : ["Café with a friend", "Long study day", "Walk by the river", "Lazy day with Salmon", "Finished a practice exam!", "Quiet day at home", "Dinner out", "Hectic day at the clinic", "A tough case went well", "Video call with mom"];
   const bodies = ko ? ["오늘은 생각보다 잘 버텼다. 공부한 만큼 조금씩 쌓이는 느낌.", "피곤했지만 산책하고 나니 머리가 맑아졌다.", "친구랑 얘기하니까 마음이 가벼워졌다. 자주 연락해야지.", "계획한 걸 다 못 했지만 괜찮다. 내일 다시."]
     : ["Held up better than I expected today. The studying is slowly adding up.", "Tired, but the walk cleared my head.", "Talking with a friend made everything feel lighter. Should call more often.", "Didn't finish everything I planned, and that's okay. Tomorrow again."];
-  const habits = (ko ? [["📚", "공부"], ["🏃", "운동"], ["👯", "친구 만남"]] : [["📚", "Studied"], ["🏃", "Exercised"], ["👯", "Saw friends"]])
+  const habits = (ko ? [["📚", "공부"], ["🏃", "운동"], ["🐱", "Salmon이랑 시간"]] : [["📚", "Studied"], ["🏃", "Exercised"], ["🐱", "Time with Salmon"]])
     .map(([emoji, name], i) => ({ id: "sh" + i, name, emoji, active: true, created_at: add(td, -85) }));
   const days = [], journal = [];
   for (let i = 2; i <= 80; i++) {
@@ -675,7 +742,7 @@ function sampleData() {
   const tasks = [
     { id: "st1", title: ko ? "CT 수의사에게 이메일 보내기" : "Email the CT vet", due_date: td, status: "open", sort_order: 1 },
     { id: "st2", title: ko ? "모의고사 3과목" : "Practice exam, section 3", due_date: add(td, 1), scheduled_start: at(add(td, 1), "15:00"), scheduled_end: at(add(td, 1), "17:00"), status: "open", sort_order: 2 },
-    { id: "st3", title: ko ? "고양이 사료 사기" : "Buy cat food", due_date: add(td, -1), status: "open", sort_order: 3 },
+    { id: "st3", title: ko ? "Salmon 사료 사기" : "Buy Salmon's food", due_date: add(td, -1), status: "open", sort_order: 3 },
     { id: "st4", title: ko ? "도서관 책 반납" : "Return library books", status: "done", done_at: new Date().toISOString(), sort_order: 4 },
     { id: "st5", title: ko ? "요가" : "Yoga", due_date: add(td, 3), scheduled_start: at(add(td, 3), "18:30"), scheduled_end: at(add(td, 3), "19:30"), status: "open", sort_order: 5 },
   ];
@@ -785,7 +852,7 @@ function sheetWeekly() {
   const notes = past.map((d) => [d, dayRow(d)?.note, S.journal.find((j) => j.day === d && j.kind === "evening")?.body]).filter(([, n, j]) => n || j);
   const fut = Array.from({ length: 7 }, (_, i) => add(today(), i));
   const existing = S.journal.find((j) => j.kind === "weekly" && j.day >= add(today(), -3));
-  openSheet(`<h3>${t("weekly")}</h3><div class="spreadbook">
+  openSheet(`<h3 class="h1t">${t("weekly")}${help("weekly")}</h3><div class="spreadbook">
     <div class="stack"><div class="dayh">${t("lastWeek")}</div>${weekStrip()}<div class="stack">${weeklyInsights()}</div><div class="small muted">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.length}/7 ${t("logged")}</div>
       ${notes.map(([d, n, j]) => `<div class="entry"><div class="small muted">${fmtDay(d)}</div><div class="body">${esc([n, j].filter(Boolean).join("\n"))}</div></div>`).join("")}</div>
     <div class="stack"><div class="dayh">${t("nextWeek")}</div>${S.events ? fut.map((d) => eventsFor(d).length ? `<div class="small"><b>${fmtDay(d)}</b> ${eventsFor(d).map((e) => esc(e.title)).join(", ")}</div>` : "").join("") : ""}
@@ -797,6 +864,8 @@ function sheetWeekly() {
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const d = el.dataset, act = d.act;
+  if (act === "help") { sheetHelp(d.k); return; }
+  if (act === "guide") { closeSheet(); S.view = "guide"; render(); window.scrollTo(0, 0); return; }
   if (act === "habit") { toggleHabit(d.day, d.h); return; }
   if (act === "habitsToggle") { saveSettings({ habits_enabled: el.checked }); return; }
   if (act === "habitAdd") { addHabit($("#habitName").value, $("#habitEmoji").value.trim()); return; }

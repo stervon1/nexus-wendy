@@ -183,3 +183,19 @@ body.touring main { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
 details.how { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 details.how summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; }
 details.how div { margin-top: 6px; color: var(--muted); line-height: 1.5; }
+
+/* Salmon accent (Wendy's default, after her cat) */
+:root[data-accent="salmon"] { --accent: #D9694C; --on-accent: #FFFFFF; }
+:root[data-theme="midnight"][data-accent="salmon"] { --accent: #FF9E80; --on-accent: #2B1208; }
+:root[data-theme="midnight"][data-accent="pink"] { --accent: var(--pink); }
+
+/* Help buttons and guide */
+.h2t, .h1t { display: inline-flex; align-items: center; gap: 7px; }
+.help { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; color: var(--muted);
+  font: italic 700 11px/1 Georgia, serif; display: inline-grid; place-items: center; cursor: pointer; padding: 0; flex: none; opacity: .75; }
+.help:hover { opacity: 1; color: var(--accent); border-color: var(--accent); }
+h1 .help { width: 21px; height: 21px; font-size: 12px; }
+.helpbody { line-height: 1.6; }
+.sheet .helpbody { font-size: 15.5px; }
+.guide { display: grid; gap: 12px; }
+@media (min-width: 720px) { .guide { grid-template-columns: 1fr 1fr; } }
