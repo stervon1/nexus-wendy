@@ -43,6 +43,7 @@ const T = {
       ["You're ready!", "Start by rating yesterday. 화이팅!"],
     ],
     rankLabels: ["", "Awful", "Very Bad", "Bad", "Below Average", "Average", "Above Average", "Good", "Very Good", "Great"], habits: "Habits", allDay: "All day", seeAll: "See all",
+    gToggle: "Sync with Google Calendar", gSoon: "Coming soon. The switch turns on once calendar sync is ready.",
     gExpired: "Google Calendar access expired.", gConnect: "Connect Google Calendar", gConnected: "Google Calendar connected", gDisconnect: "Disconnect",
     gNote: "Optional. Your Google events show up in Plan, and tasks you schedule here get added to your Google Calendar. Nothing already in the app gets replaced.",
     tWeekAvg: "This week", tDays: (n) => `${n} day${n === 1 ? "" : "s"} logged`, vsLast: "vs last week", tGood: "Good days", tGoodSub: "rated 6 or higher",
@@ -113,6 +114,7 @@ const T = {
       ["준비 끝!", "어제 점수부터 매겨볼까요? 화이팅!"],
     ],
     rankLabels: ["", "최악", "아주 나쁨", "나쁨", "평균 이하", "평균", "평균 이상", "좋음", "아주 좋음", "최고"], habits: "습관", allDay: "종일", seeAll: "전체 보기",
+    gToggle: "Google 캘린더와 연동", gSoon: "준비 중이에요. 캘린더 연동이 준비되면 켤 수 있어요.",
     gExpired: "Google 캘린더 접근이 만료됐어요.", gConnect: "Google 캘린더 연결", gConnected: "Google 캘린더 연결됨", gDisconnect: "연결 해제",
     gNote: "선택 사항이에요. Google 일정이 계획에 보이고, 여기서 잡은 할 일은 Google 캘린더에 추가돼요. 앱에 있는 건 하나도 덮어쓰지 않아요.",
     tWeekAvg: "이번 주", tDays: (n) => `${n}일 기록`, vsLast: "지난주 대비", tGood: "좋은 날", tGoodSub: "6점 이상",
@@ -288,7 +290,7 @@ function loadGis() {
 async function connectGoogle() {
   if (!GOOGLE) return;
   await loadGis();
-  gisClient ||= google.accounts.oauth2.initTokenClient({ client_id: CONFIG.googleClientId, scope: GSCOPES, callback: async (r) => {
+  gisClient ||= google.accounts.oauth2.initTokenClient({ client_id: CONFIG.googleClientId, scope: GSCOPES, error_callback: () => render(), callback: async (r) => {
     if (r.error) return toast(r.error, true);
     localStorage.setItem("nw.gtoken", JSON.stringify({ tok: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000 }));
     localStorage.setItem("nw.gconnected", "1");
@@ -444,8 +446,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 const UPDATES = [
+  { v: "1.2", date: "2026-12-11",
+    en: ["Settings now has a Google Calendar switch. It turns on once calendar sync is ready.", "Coming soon is updated: Export and Galaxy Fold features."],
+    ko: ["설정에 Google 캘린더 스위치가 생겼어요. 캘린더 연동이 준비되면 켤 수 있어요.", "준비 중인 기능이 업데이트됐어요: 내보내기, 갤럭시 폴드 기능."] },
   { v: "1.1", date: "2026-12-11",
     en: ["What's new, Coming soon and Send feedback are now in Settings."],
     ko: ["설정에 새 소식, 준비 중인 기능, 의견 보내기가 생겼어요."] },
@@ -454,12 +459,12 @@ const UPDATES = [
     ko: ["환영해요! 하루 점수, 할 일 계획, 저녁 일기, 나만의 패턴을 볼 수 있어요.", "알림, 습관, 나만의 기분과 인사말, 한국어와 영어를 지원해요."] },
 ];
 const COMING = [
-  { en: ["Share with your AI", "Send your days and insights to ChatGPT, Claude or Gemini in one tap, with your journal only if you choose."],
-    ko: ["내 AI에게 공유", "하루 기록과 인사이트를 ChatGPT, Claude, Gemini에 한 번에 보내요. 일기는 원할 때만 포함돼요."] },
-  { en: ["Download your data", "A spreadsheet of your days and a full backup file, so your data is always yours."],
-    ko: ["내 데이터 내려받기", "하루 기록 스프레드시트와 전체 백업 파일. 내 데이터는 언제나 내 것이에요."] },
-  { en: ["Google Calendar (optional)", "See your Google events in Plan and add scheduled tasks to Google. Nothing gets overwritten."],
-    ko: ["Google 캘린더 (선택)", "계획에서 Google 일정을 보고, 잡은 할 일을 Google에 추가해요. 아무것도 덮어쓰지 않아요."] },
+  { en: ["Export", "Send your days and insights to any AI tool or app in one tap (your journal only if you choose), or download a spreadsheet and a full backup."],
+    ko: ["내보내기", "하루 기록과 인사이트를 AI나 다른 앱으로 한 번에 보내요 (일기는 원할 때만). 스프레드시트나 전체 백업 파일로도 받을 수 있어요."] },
+  { en: ["Galaxy Fold features", "Long-press shortcuts on the app icon, share text from other apps into the app, buttons on reminders, and a layout that splits exactly at the fold."],
+    ko: ["갤럭시 폴드 기능", "앱 아이콘 길게 눌러 바로가기, 다른 앱에서 공유로 바로 저장, 알림에서 바로 누르는 버튼, 접히는 부분에 딱 맞게 나뉘는 화면."] },
+  { en: ["Google Calendar sync", "Turn it on in Settings to see your Google events in Plan and add scheduled tasks to Google. Nothing gets overwritten."],
+    ko: ["Google 캘린더 연동", "설정에서 켜면 계획에서 Google 일정을 보고, 잡은 할 일을 Google에 추가해요. 아무것도 덮어쓰지 않아요."] },
 ];
 const ABOUT = {
   en: { app: "App", version: (v) => `Version ${v}`, whatsNew: "What's new", coming: "Coming soon", feedback: "Send feedback",
@@ -732,11 +737,7 @@ function vSettings() {
     <label class="f">${t("accent")}<div class="chips">${[["pink", "#D2557A"], ["salmon", "#D9694C"], ["mint", "#0C9469"], ["blue", "#2A72C2"], ["violet", "#6352CF"]].map(([v, c]) => `<button class="chip ${ac === v ? "on" : ""}" data-act="accent" data-v="${v}" style="color:${c}" aria-label="${v}">●</button>`).join("")}</div></label>
     <button class="btn" data-act="saveSettings">${t("save")}</button></section>
     ${moodsCard()}${habitsCard()}</div>
-    <div class="col">${notifCard()}${GOOGLE ? `<section class="card stack"><h2>Google Calendar</h2>
-      ${localStorage.getItem("nw.gconnected") ? `<div class="small" style="color:var(--accent);font-weight:600">${t("gConnected")}</div>
-        ${S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
-        <div class="row">${gtok() ? "" : `<button class="btn ghost small" data-act="google">${t("reconnect")}</button>`}<button class="btn ghost small" data-act="gDisconnect">${t("gDisconnect")}</button></div>`
-      : `<button class="btn ghost" data-act="google">${t("gConnect")}</button>`}<div class="small muted">${t("gNote")}</div></section>` : ""}
+    <div class="col">${notifCard()}${calendarCard()}
     ${aboutCard()}
     <section class="card stack">${hh(t("account"), "privacy")}<div class="small muted">${esc(S.user.user_metadata?.username || S.user.email)}</div>
       <div class="addrow"><input type="password" id="newPw" placeholder="${t("newPw")}" autocomplete="new-password"><button class="btn ghost" data-act="changePw">${t("changePw")}</button></div>
@@ -754,6 +755,16 @@ function moodsCard() {
     <div class="addrow" style="grid-template-columns:64px 1fr auto"><input type="text" id="moodEmoji" placeholder="🙂" maxlength="4" style="text-align:center"><input type="text" id="moodName" placeholder="${t("moodNamePh")}" maxlength="24"><button class="btn" data-act="moodAdd">${t("habitAdd")}</button></div>
     ${custom ? `<button class="link small" data-act="moodReset" style="justify-self:start">${t("moodReset")}</button>` : ""}
   </section>`;
+}
+function calendarCard() {
+  const on = GOOGLE && !!localStorage.getItem("nw.gconnected");
+  const chosen = S.settings.calendars?.length ? S.settings.calendars : S.cals.filter((c) => c.primary || c.selected).map((c) => c.id);
+  return `<section class="card stack">${hh("Google Calendar", "plan")}
+    <label class="row" style="font-weight:600"><input type="checkbox" data-act="gToggle" ${on ? "checked" : ""} ${GOOGLE ? "" : "disabled"}>${t("gToggle")}</label>
+    ${!GOOGLE ? `<div class="small muted">${t("gSoon")}</div>` : ""}
+    ${on && S.cals.length ? `<label class="f">${t("calendars")}<div class="stack">${S.cals.map((c) => `<label class="row small" style="color:var(--text);font-weight:500"><input type="checkbox" data-cal="${esc(c.id)}" ${chosen.includes(c.id) ? "checked" : ""}><span style="width:10px;height:10px;border-radius:3px;background:${c.color}"></span>${esc(c.name)}</label>`).join("")}</div></label>` : ""}
+    ${on && !gtok() ? `<button class="btn ghost small" data-act="google">${t("reconnect")}</button>` : ""}
+    <div class="small muted">${t("gNote")}</div></section>`;
 }
 function habitsCard() {
   const on = habitsOn(), hs = activeHabits(), names = new Set(hs.map((h) => h.name));
@@ -979,6 +990,7 @@ document.addEventListener("click", async (e) => {
   if (act === "habitSug") { addHabit(d.n, d.e); return; }
   if (act === "habitDel") { removeHabit(d.id); return; }
   if (act === "gDisconnect") { disconnectGoogle(); return; }
+  if (act === "gToggle") { if (el.checked) connectGoogle(); else disconnectGoogle(); return; }
   if (act === "pushOn") { enablePush(); return; }
   if (act === "pushOff") { disablePush(); return; }
   if (act === "pushTest") { testPush(); return; }
