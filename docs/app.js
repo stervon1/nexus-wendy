@@ -27,7 +27,7 @@ const T = {
     evening: "Evening reflection", write: "Write", entries: "Entries", noEntries: "No entries yet.", newPrompt: "Another question",
     weekly: "Weekly review", lastWeek: "Last 7 days", nextWeek: "Next 7 days", avg: "Average", logged: "logged",
     weeklyPh: "What went well, what was hard, what to carry into next week", oneThing: "One thing for next week",
-    year: "Year", recent: "Recent days", notRanked: "not ranked", goodDays: "good days (6+)",
+    year: "Year", keyFuture: "still to come", keyTapMonth: "Tap a month to open it below", recent: "Recent days", notRanked: "not ranked", goodDays: "good days (6+)",
     language: "Language", theme: "Theme", auto: "Auto", light: "Paper", dark: "Midnight", accent: "Accent",
     name: "Your name", signout: "Sign out", reminders: "Reminder times", checkinAt: "Check-in", journalAt: "Journal",
     tourNext: "Next", tourBack: "Back", tourSkip: "Skip", tourGo: "Let's go", showTour: "Show the tutorial again",
@@ -99,7 +99,7 @@ const T = {
     evening: "저녁 회고", write: "쓰기", entries: "기록", noEntries: "아직 기록이 없어요.", newPrompt: "다른 질문",
     weekly: "주간 회고", lastWeek: "지난 7일", nextWeek: "다음 7일", avg: "평균", logged: "기록",
     weeklyPh: "잘된 것, 힘들었던 것, 다음 주에 가져갈 것", oneThing: "다음 주 한 가지",
-    year: "올해", recent: "최근", notRanked: "기록 없음", goodDays: "좋은 날 (6+)",
+    year: "올해", keyFuture: "아직 안 온 날", keyTapMonth: "달 이름을 누르면 아래에서 열려요", recent: "최근", notRanked: "기록 없음", goodDays: "좋은 날 (6+)",
     language: "언어", theme: "테마", auto: "자동", light: "페이퍼", dark: "미드나잇", accent: "강조색",
     name: "이름", signout: "로그아웃", reminders: "알림 시간", checkinAt: "체크인", journalAt: "일기",
     tourNext: "다음", tourBack: "이전", tourSkip: "건너뛰기", tourGo: "시작하기", showTour: "튜토리얼 다시 보기",
@@ -187,16 +187,10 @@ const fmtTime = (d) => new Date(d).toLocaleTimeString(loc(), { hour: "numeric", 
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
 // ---------- NEXUS ports ----------
-function rankColor(r) {
-  if (r == null) return "var(--faint)";
-  if (r <= 3) return "var(--move)";
-  if (r === 4) return "var(--amber)";
-  if (r === 5) return "color-mix(in srgb, var(--blue) 45%, var(--faint))";
-  if (r === 6) return "var(--blue)";
-  if (r === 7) return "color-mix(in srgb, var(--accent) 70%, var(--blue))";
-  if (r === 8) return "var(--accent)";
-  return "var(--gold)";
-}
+// 1 to 9 scale colors (CSS vars per theme): warm below average, gray at 5, teal above; stronger = further from 5.
+const rankColor = (r) => (r == null ? "var(--faint)" : `var(--r${r})`); // fill
+const rankFg = (r) => `var(--f${r})`; // text on the fill
+const rankInk = (r) => (r == null ? "var(--muted)" : `var(--k${r})`); // colored text on a card
 const dayRow = (d) => S.days.find((x) => x.day === d);
 const rankOn = (d) => dayRow(d)?.rank ?? null;
 let toastTimer;
@@ -395,7 +389,7 @@ const HELP = {
     tasks: ["Tasks", "Quick to-dos. Tap the circle when one is done and tap again to undo. Overdue tasks turn red, but they never disappear on their own."],
     journal: ["Evening reflection", "After 5 PM a question shows up. Write as much or as little as you like, or tap Another question if tonight's doesn't fit. Entries stay in your account and you can edit them anytime."],
     weekly: ["Weekly review", "Once a week, look back at the last 7 days next to your notes and the week ahead. Then write what went well, what was hard, and one thing to carry into next week. On Sunday evening a reminder can open it for you."],
-    days: ["Days", "Every day you rate becomes a colored square: orange and red were harder days, blue and green were good ones, gold is a 9. Tap any square to see or change that day. Below it, History shows your days as a month calendar or as month cards: switch with Calendar / List, and tap a day to see everything you logged."],
+    days: ["Days", "The year shows every day at once, one row per month. Colors follow your 1 to 9 scale: red and orange are below average, gray is a 5, teal is above average, and the stronger the color, the further from 5. The key under the grid shows all nine. Tap any square to see or change that day, or tap a month name to open it below. Below it, History shows your days as a month calendar or as month cards: switch with Calendar / List, and tap a day to see everything you logged."],
     insights: ["Insights", "The tiles sum up your last 7 days. Patterns compare groups of days with your usual: a bar to the right (in your accent color) means those days tend to run higher, a blue bar to the left means lower. It's simple math on your own ratings. There's no AI, and nothing reads your journal text."],
     patterns: ["How patterns are calculated", "Your usual is your average over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are blended with 3 ordinary days first, so a few lucky days can't make a big claim. Only differences of 0.3 or more appear, with the number of days behind each one. A pattern isn't proof of cause. It's a nudge to notice."],
     habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, seeing friends…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
@@ -413,7 +407,7 @@ const HELP = {
     tasks: ["할 일", "간단한 할 일 목록이에요. 끝나면 동그라미를 누르고, 다시 누르면 취소돼요. 기한이 지난 할 일은 빨간색이 되지만 저절로 사라지지는 않아요."],
     journal: ["저녁 회고", "오후 5시 이후에 질문이 나와요. 길게 써도, 짧게 써도 괜찮아요. 오늘 질문이 안 맞으면 '다른 질문'을 눌러요. 기록은 본인 계정에 남고 언제든 고칠 수 있어요."],
     weekly: ["주간 회고", "일주일에 한 번, 지난 7일을 메모와 다음 주 일정과 함께 돌아봐요. 그리고 잘된 것, 힘들었던 것, 다음 주에 가져갈 한 가지를 써요. 일요일 저녁 알림으로 바로 열 수도 있어요."],
-    days: ["하루", "점수 매긴 날은 색깔 칸이 돼요. 주황색과 빨간색은 힘들었던 날, 파란색과 초록색은 좋은 날, 금색은 9점이에요. 칸을 누르면 그날을 보거나 고칠 수 있어요. 아래 기록에서는 날들을 달력이나 월별 카드로 볼 수 있어요. 달력/목록으로 바꾸고, 날짜를 누르면 그날 남긴 모든 걸 볼 수 있어요."],
+    days: ["하루", "한 해가 한눈에 보여요. 한 줄이 한 달이에요. 색은 1~9 점수를 따라가요: 빨간색과 주황색은 평균 이하, 회색은 5점, 청록색은 평균 이상이고, 색이 강할수록 5점에서 멀어요. 아래 색상표에 1부터 9까지 다 있어요. 칸을 누르면 그날을 보거나 고칠 수 있고, 달 이름을 누르면 아래에서 그 달이 열려요. 아래 기록에서는 날들을 달력이나 월별 카드로 볼 수 있어요. 달력/목록으로 바꾸고, 날짜를 누르면 그날 남긴 모든 걸 볼 수 있어요."],
     insights: ["인사이트", "위의 칸들은 지난 7일 요약이에요. 패턴은 어떤 날들을 평소와 비교해요. 오른쪽 막대(강조색)는 그런 날이 평소보다 높은 편, 왼쪽 파란색 막대는 낮은 편이라는 뜻이에요. 본인 점수로 하는 간단한 계산이에요. AI는 없고, 일기 내용은 아무것도 읽지 않아요."],
     patterns: ["패턴은 어떻게 계산하나요", "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평범한 날 3일을 섞어서, 운 좋은 며칠만으로 큰 결론이 나오지 않게 해요. 0.3 이상 차이만, 몇 일을 기준으로 했는지와 함께 보여줘요. 패턴은 원인의 증거가 아니라 한번 눈여겨보라는 신호예요."],
     habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, 친구 만남…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
@@ -449,8 +443,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 const UPDATES = [
+  { v: "1.6", date: "2026-12-11",
+    en: ["The year now fits on one screen: one row per month, no sideways scrolling. Tap a month name to open it below, and use ‹ › for other years.", "New colors for 1 to 9: red and orange below average, gray for 5, teal above. The key under the year shows all nine."],
+    ko: ["한 해가 한 화면에 다 보여요. 한 줄이 한 달이고, 옆으로 넘길 필요가 없어요. 달 이름을 누르면 아래에서 그 달이 열리고, ‹ ›로 다른 해를 볼 수 있어요.", "1~9 색이 새로워졌어요. 빨간색과 주황색은 평균 이하, 회색은 5점, 청록색은 평균 이상이에요. 한 해 아래 색상표에서 1부터 9까지 볼 수 있어요."] },
   { v: "1.5", date: "2026-12-11",
     en: ["History in Days and Journal: a month calendar or month cards, your choice (Calendar / List).", "Tap any day to see everything from it: rating, mood, habits, note, journal and tasks done."],
     ko: ["하루와 일기 탭에 기록 보기가 생겼어요: 달력이나 월별 카드 중에서 골라요 (달력 / 목록).", "날짜를 누르면 그날의 점수, 기분, 습관, 메모, 일기, 완료한 할 일을 한 번에 볼 수 있어요."] },
@@ -555,9 +552,9 @@ function monthStats(m) {
 function monthSummary(m) {
   const s = monthStats(m);
   if (!s.n && !s.journaled) return `<div class="small muted">${t("monthEmpty")}</div>`;
-  return `<div class="msum"><span><b style="color:${s.avg != null ? rankColor(Math.round(s.avg)) : "inherit"}">${s.avg != null ? s.avg.toFixed(1) : "–"}</b> ${t("avg")}</span>
+  return `<div class="msum"><span><b style="color:${s.avg != null ? rankInk(Math.round(s.avg)) : "inherit"}">${s.avg != null ? s.avg.toFixed(1) : "–"}</b> ${t("avg")}</span>
     <span><b>${s.good}</b>/${s.n} ${t("goodShort")}</span><span><b>${s.journaled}</b> ${t("journaledShort")}</span>
-    ${s.best ? `<span>${t("bestShort")} <b style="color:${rankColor(s.best.rank)}">${s.best.rank}</b> ${fmtDay(s.best.day, { month: "short", day: "numeric" })}</span>` : ""}</div>`;
+    ${s.best ? `<span>${t("bestShort")} <b style="color:${rankInk(s.best.rank)}">${s.best.rank}</b> ${fmtDay(s.best.day, { month: "short", day: "numeric" })}</span>` : ""}</div>`;
 }
 function monthCalendar(k) {
   const m = S["cal_" + k] || ym(today()), first = parse(m + "-01"), lead = first.getDay();
@@ -567,9 +564,9 @@ function monthCalendar(k) {
   for (let i = 1; i <= days; i++) {
     const d = `${m}-${String(i).padStart(2, "0")}`, row = dayRow(d), r = row?.rank ?? null, fut = d > today();
     const hasJ = journalOn(d).some((j) => j.kind === "evening"), hasH = row?.habits && Object.keys(row.habits).length;
-    cells += `<button class="mc-d ${d === today() ? "today" : ""} ${fut ? "fut" : ""}" ${fut ? "disabled" : `data-act="dayView" data-day="${d}"`}
-      style="${r != null ? `background:color-mix(in srgb, ${rankColor(r)} 30%, var(--card));border-color:${rankColor(r)}` : ""}">
-      <span class="n">${i}</span>${r != null ? `<span class="r" style="color:${rankColor(r)}">${r}</span>` : ""}
+    cells += `<button class="mc-d ${r != null ? "rated" : ""} ${d === today() ? "today" : ""} ${fut ? "fut" : ""}" ${fut ? "disabled" : `data-act="dayView" data-day="${d}"`}
+      style="${r != null ? `background:${rankColor(r)};border-color:${rankColor(r)};color:${rankFg(r)}` : ""}">
+      <span class="n">${i}</span>${r != null ? `<span class="r">${r}</span>` : ""}
       <span class="marks">${hasJ ? `<i class="dot"></i>` : ""}${hasH ? `<i class="tick">✓</i>` : ""}</span></button>`;
   }
   const canNext = m < ym(today());
@@ -594,7 +591,7 @@ function monthCards(k, rowsFor) {
   }
   return out;
 }
-const rankChip = (r) => (r != null ? `<span class="rchip" style="background:${rankColor(r)}">${r}</span>` : `<span class="rchip none">·</span>`);
+const rankChip = (r) => (r != null ? `<span class="rchip" style="background:${rankColor(r)};color:${rankFg(r)}">${r}</span>` : `<span class="rchip none">·</span>`);
 function dayRowsFor(m) {
   return S.days.filter((d) => ym(d.day) === m).sort((a, b) => b.day.localeCompare(a.day)).map((d) => `<button class="hrow" data-act="dayView" data-day="${d.day}">
     ${rankChip(d.rank)}<span class="hmain"><span class="small muted">${fmtDay(d.day)}${d.mood ? ` · ${esc(moodName(d.mood))}` : ""}${journalOn(d.day).length ? " · ✎" : ""}</span>
@@ -607,7 +604,7 @@ function journalRowsFor(m) {
 }
 function historyCard(k, dflt, rowsFor, title) {
   const v = histView(k, dflt);
-  return `<section class="card">${hh(title, k === "journal" ? "journal" : "days", viewSwitch(k, dflt))}${v === "cal" ? monthCalendar(k) : monthCards(k, rowsFor)}</section>`;
+  return `<section class="card" id="hist-${k}">${hh(title, k === "journal" ? "journal" : "days", viewSwitch(k, dflt))}${v === "cal" ? monthCalendar(k) : monthCards(k, rowsFor)}</section>`;
 }
 // Everything captured for one day in one place.
 function sheetDayView(d) {
@@ -615,7 +612,7 @@ function sheetDayView(d) {
   const done = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === d);
   const hab = row?.habits ? Object.keys(row.habits).map((id) => hs.find((h) => h.id === id)).filter(Boolean) : [];
   openSheet(`<h3>${parse(d).toLocaleDateString(loc(), { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</h3>
-    ${row?.rank != null ? `<div class="dv-rank"><span class="bigrank" style="color:${rankColor(row.rank)}">${row.rank}</span><span><b>${L[row.rank]}</b>${row.mood ? `<br><span class="muted">${esc(moodName(row.mood))}</span>` : ""}</span></div>` : `<div class="muted">${t("notRanked")}</div>`}
+    ${row?.rank != null ? `<div class="dv-rank"><span class="bigrank" style="color:${rankInk(row.rank)}">${row.rank}</span><span><b>${L[row.rank]}</b>${row.mood ? `<br><span class="muted">${esc(moodName(row.mood))}</span>` : ""}</span></div>` : `<div class="muted">${t("notRanked")}</div>`}
     ${hab.length ? `<div class="chips">${hab.map((h) => `<span class="chip on">${esc(h.emoji || "")} ${esc(h.name)}</span>`).join("")}</div>` : ""}
     ${row?.note ? `<div class="dv-note">“${esc(row.note)}”</div>` : ""}
     ${js.map((j) => `<div class="entry"><div class="small muted">${j.kind === "weekly" ? t("weekly") : esc(j.prompt || t("evening"))}</div><div class="body">${esc(j.body)}</div>
@@ -653,8 +650,8 @@ function render() {
 function rankPicker(day, sel) {
   const L = t("rankLabels");
   return `<div class="scale small muted"><span>1 ${L[1]}</span><span>5 ${L[5]}</span><span>9 ${L[9]}</span></div><div class="ranks">${Array.from({ length: 9 }, (_, i) => i + 1).map((r) =>
-    `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)}` : ""}" data-act="rank" data-day="${day}" data-r="${r}" title="${r} · ${L[r]}">${r}</button>`).join("")}</div>
-    ${sel ? `<div class="ranklbl" style="color:${rankColor(sel)}">${sel} · ${L[sel]}</div>` : ""}`;
+    `<button class="${sel === r ? "on" : ""}" style="${sel === r ? `background:${rankColor(r)};color:${rankFg(r)}` : `box-shadow:inset 0 -3px 0 ${rankColor(r)}`}" data-act="rank" data-day="${day}" data-r="${r}" title="${r} · ${L[r]}">${r}</button>`).join("")}</div>
+    ${sel ? `<div class="ranklbl" style="color:${rankInk(sel)}">${sel} · ${L[sel]}</div>` : ""}`;
 }
 function moodChips(day, sel) {
   return `<div class="chips">${moodsList().map((m) => `<button class="chip ${sel === m.key ? "on" : ""}" data-act="mood" data-day="${day}" data-m="${esc(m.key)}">${esc(m.emoji || "")} ${esc(moodLabel(m))}</button>`).join("")}</div>`;
@@ -734,7 +731,7 @@ function weekStrip() {
   const ds = Array.from({ length: 7 }, (_, i) => add(today(), i - 7));
   const rs = ds.map(rankOn).filter((r) => r != null);
   return `<section class="card">${hh(t("lastWeek"), "days", `<span class="muted small">${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"}</span>`)}
-    <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${r != null ? rankColor(r) : "var(--muted)"}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
+    <div class="week">${ds.map((d) => { const r = rankOn(d); return `<div class="wday" data-act="day" data-day="${d}" style="${r != null ? `border-color:${rankColor(r)}` : ""}"><div class="d">${fmtDay(d, { weekday: "short" })}</div><div class="v" style="color:${rankInk(r)}">${r ?? "·"}</div></div>`; }).join("")}</div></section>`;
 }
 
 // ---------- insights ----------
@@ -751,7 +748,7 @@ function dailyInsights() {
   if (D.tasks_today || D.overdue) out.push(insLine(t("taskLine", D.tasks_today, D.overdue)));
   for (const o of D.on_this_day || []) {
     const lbl = o.day.slice(5) === today().slice(5) ? t("agoYear") : t("agoMonth");
-    out.push(insLine(`<b>${lbl}</b> · <b style="color:${rankColor(o.rank)}">${o.rank}</b>${o.note ? ` ${esc(o.note)}` : ""}`, rankColor(o.rank)));
+    out.push(insLine(`<b>${lbl}</b> · <b style="color:${rankInk(o.rank)}">${o.rank}</b>${o.note ? ` ${esc(o.note)}` : ""}`, rankColor(o.rank)));
   }
   return out.join("") || `<div class="empty">${t("none")}</div>`;
 }
@@ -760,7 +757,7 @@ function weekTiles() {
   const delta = W.prev_n >= 3 && W.n ? +(W.avg - W.prev_avg).toFixed(1) : null;
   const tile = (label, big, sub, color) => `<div class="tile"><div class="lbl">${label}</div><div class="big" style="${color ? `color:${color}` : ""}">${big}</div><div class="small muted">${sub || "&nbsp;"}</div></div>`;
   return `<div class="tiles">
-    ${tile(t("tWeekAvg"), W.n ? (+W.avg).toFixed(1) : "–", delta == null ? t("tDays", W.n) : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(1)} ${t("vsLast")}`, W.n ? rankColor(Math.round(W.avg)) : "")}
+    ${tile(t("tWeekAvg"), W.n ? (+W.avg).toFixed(1) : "–", delta == null ? t("tDays", W.n) : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(1)} ${t("vsLast")}`, W.n ? rankInk(Math.round(W.avg)) : "")}
     ${tile(t("tGood"), `${W.good_days}<span class="of">/${W.n}</span>`, t("tGoodSub"))}
     ${(D?.streak ?? 0) >= 2 ? tile(t("tStreak"), D.streak, t("tStreakSub")) : tile(t("tLogged"), D?.n_all ?? 0, t("tLoggedSub"))}
     ${tile(t("tJournal"), `${W.journal_days ?? 0}<span class="of">/7</span>`, t("tJournalSub"))}
@@ -769,8 +766,8 @@ function weekTiles() {
 function weeklyInsights() {
   const W = S.ins?.weekly; if (!W || !W.n) return `<div class="empty">${t("none")}</div>`;
   const out = [];
-  if (W.best && W.n >= 2) out.push(insLine(`<b>${t("best")}</b> · ${fmtDay(W.best.day)} · <b style="color:${rankColor(W.best.rank)}">${W.best.rank}</b>${W.best.note ? ` ${esc(W.best.note)}` : ""}`, rankColor(W.best.rank)));
-  if (W.low && W.n >= 3 && W.low.day !== W.best?.day && W.low.rank < W.best.rank) out.push(insLine(`<b>${t("low")}</b> · ${fmtDay(W.low.day)} · <b style="color:${rankColor(W.low.rank)}">${W.low.rank}</b>${W.low.note ? ` ${esc(W.low.note)}` : ""}`, rankColor(W.low.rank)));
+  if (W.best && W.n >= 2) out.push(insLine(`<b>${t("best")}</b> · ${fmtDay(W.best.day)} · <b style="color:${rankInk(W.best.rank)}">${W.best.rank}</b>${W.best.note ? ` ${esc(W.best.note)}` : ""}`, rankColor(W.best.rank)));
+  if (W.low && W.n >= 3 && W.low.day !== W.best?.day && W.low.rank < W.best.rank) out.push(insLine(`<b>${t("low")}</b> · ${fmtDay(W.low.day)} · <b style="color:${rankInk(W.low.rank)}">${W.low.rank}</b>${W.low.note ? ` ${esc(W.low.note)}` : ""}`, rankColor(W.low.rank)));
   if (W.moods) out.push(insLine(`<b>${t("moodWk")}</b> · ${Object.entries(W.moods).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${moodName(m)} ${n}`).join(", ")}`));
   if (W.tasks_done || W.tasks_done_prev) out.push(insLine(t("tasksWk", W.tasks_done, W.tasks_done_prev || null)));
   return out.join("") || `<div class="empty">${t("none")}</div>`;
@@ -817,19 +814,32 @@ function vJournal() {
     <div class="panes"><div class="col">${journalPrompt()}</div>
     <div class="col">${historyCard("journal", "list", journalRowsFor, t("entries"))}</div></div>`;
 }
+// Year at a glance: one row per month, one column per day of the month, so the whole year fits the card width.
+const rankKey = () => { const L = t("rankLabels"); return `<div class="rkey"><span>${L[1]}</span>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)};color:${rankFg(r)}" title="${r} · ${L[r]}">${r}</i>`).join("")}<span>${L[9]}</span></div>`; };
 function heatmap(year) {
-  const start = `${year}-01-01`, lead = parse(start).getDay(); let cells = "";
-  for (let i = 0; i < lead; i++) cells += `<i style="visibility:hidden"></i>`;
-  for (let d = start; d.startsWith(String(year)); d = add(d, 1)) {
-    const r = rankOn(d); cells += `<i data-act="day" data-day="${d}" style="background:${d > today() ? "transparent" : rankColor(r)}" title="${fmtDay(d)}: ${r != null ? `${r} · ${t("rankLabels")[r]}` : t("notRanked")}"></i>`;
+  const td = today(), L = t("rankLabels");
+  let out = `<span></span>` + Array.from({ length: 31 }, (_, i) => `<span class="yh">${[1, 8, 15, 22, 29].includes(i + 1) ? i + 1 : ""}</span>`).join("");
+  for (let mo = 1; mo <= 12; mo++) {
+    const m = `${year}-${String(mo).padStart(2, "0")}`, n = new Date(year, mo, 0).getDate();
+    out += `<button class="ym" data-act="yearMonth" data-m="${m}" ${m > ym(td) ? "disabled" : ""}>${parse(m + "-01").toLocaleDateString(loc(), { month: "short" })}</button>`;
+    for (let i = 1; i <= 31; i++) {
+      if (i > n) { out += `<i class="x"></i>`; continue; }
+      const d = `${m}-${String(i).padStart(2, "0")}`, r = rankOn(d);
+      out += d > td ? `<i class="fut"></i>`
+        : `<i class="${d === td ? "today" : ""}" data-act="day" data-day="${d}" ${r != null ? `style="background:${rankColor(r)}"` : ""} title="${fmtDay(d)}: ${r != null ? `${r} · ${L[r]}` : t("notRanked")}"></i>`;
+    }
   }
-  return `<div class="heat">${cells}</div>`;
+  return `<div class="yr">${out}</div>`;
 }
 function vDays() {
-  const yr = new Date().getFullYear(), rs = S.days.filter((d) => d.day.startsWith(String(yr)) && d.rank != null).map((d) => d.rank);
+  const now = new Date().getFullYear(), first = S.days.reduce((a, d) => Math.min(a, +d.day.slice(0, 4)), now);
+  const yr = Math.min(now, Math.max(first, S.year || now)), rs = S.days.filter((d) => d.day.startsWith(String(yr)) && d.rank != null).map((d) => d.rank);
   return `${head(t("days"), "days")}<div class="panes"><div class="col">
-    <section class="card"><h2>${t("year")} ${yr}</h2>${heatmap(yr)}<div class="spread small muted" style="margin-top:8px"><span>${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.filter((r) => r >= 6).length} ${t("goodDays")}</span>
-    <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 9</span></div></section>
+    <section class="card"><div class="mc-nav"><button class="btn ghost small" data-act="yearMove" data-n="-1" ${yr > first ? "" : "disabled"} aria-label="prev">‹</button><b>${yr}</b>
+      <button class="btn ghost small" data-act="yearMove" data-n="1" ${yr < now ? "" : "disabled"} aria-label="next">›</button></div>
+    <div class="msum"><span><b style="color:${rs.length ? rankInk(Math.round(mean(rs))) : "inherit"}">${rs.length ? mean(rs).toFixed(1) : "–"}</b> ${t("avg")}</span><span><b>${rs.filter((r) => r >= 6).length}</b>/${rs.length} ${t("goodShort")}</span></div>
+    ${heatmap(yr)}${rankKey()}
+    <div class="ykey"><span><i></i>${t("notRanked")}</span><span><i class="fut"></i>${t("keyFuture")}</span><span>${t("keyTapMonth")}</span></div></section>
     ${checkinCard(today(), lang() === "ko" ? "오늘" : "today")}</div>
     <div class="col">${historyCard("days", "cal", dayRowsFor, t("history"))}</div></div>`;
 }
@@ -1019,7 +1029,7 @@ const sampleRefresh = () => { S.ins = computeInsights(); toast(t("sampleNote"));
 // ---------- tutorial ----------
 const TOUR = [
   { v: "today" }, { v: "today", sel: ".ranks", alt: ".week" }, { v: "today", sel: "#newTask" },
-  { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".heat" },
+  { v: "calendar", sel: ".card" }, { v: "journal", sel: ".card" }, { v: "days", sel: ".yr" },
   { v: "insights", sel: ".tiles", alt: ".card" }, { v: "settings", sel: ".card" }, { v: "today" },
 ];
 function startTour(i = 0) { enterSample(); S.tour = i; S.view = TOUR[i].v; render(); window.scrollTo(0, 0); }
@@ -1123,6 +1133,11 @@ document.addEventListener("click", async (e) => {
   else if (act === "writeFor") sheetWrite("evening", { day: d.day, prompt: PROMPTS[lang()][S.promptIx % PROMPTS.en.length], body: "" });
   else if (act === "histView") { localStorage.setItem("nw.view." + d.k, d.v); render(); }
   else if (act === "calMove") { const m = S["cal_" + d.k] || ym(today()), x = parse(m + "-01"); x.setMonth(x.getMonth() + +d.n); S["cal_" + d.k] = iso(x).slice(0, 7); render(); }
+  else if (act === "yearMove") { S.year = (S.year || new Date().getFullYear()) + +d.n; render(); }
+  else if (act === "yearMonth") { // open that month in History below, in whichever view she uses
+    S.cal_days = d.m; (S.open_days ||= new Set()).add(d.m); render();
+    $("#hist-days")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
   else if (act === "monthToggle") { const o = S["open_" + d.k] ||= new Set(); o.has(d.m) ? o.delete(d.m) : o.add(d.m); render(); }
   else if (act === "addTask") { const v = $("#newTask").value.trim(); if (v) addTask(v); }
   else if (act === "toggle") { const x = S.tasks.find((k) => k.id === d.id); patchTask(d.id, x.status === "done" ? { status: "open", done_at: null } : { status: "done", done_at: new Date().toISOString() }); }
