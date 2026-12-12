@@ -19,7 +19,7 @@ const T = {
     confirmSent: "Account created. Confirm it from the email, then sign in here.", badLogin: "Wrong username or password.", newPw: "New password", changePw: "Change password", pwChanged: "Password changed.", account: "Account", shortPw: "Use at least 8 characters.",
     checkin: "Check-in", howWas: (d) => `How was ${d}?`, yesterday: "yesterday", mood: "Mood", note: "Note", notePh: "One line about the day",
     save: "Save", saved: "Saved", done: "Done", edit: "Edit", cancel: "Cancel", delete: "Delete", deleted: "Deleted",
-    events: "Events", noEvents: "Nothing on the calendar.", comingUp: "Coming up", planFreeToday: "Nothing planned today. Free day.", nextUp: "Next up", planSomething: "Plan something",
+    events: "Events", noEvents: "Nothing on the calendar.", vCal: "Calendar", vList: "List", history: "History", monthEmpty: "Nothing logged this month yet.", goodShort: "good", journaledShort: "journaled", bestShort: "best", keyJournal: "journaled", keyHabits: "habits", nEntries: (n) => `${n} entr${n === 1 ? "y" : "ies"}`, tasksDone: "Tasks done", editDay: "Edit this day", rateDay: "Rate this day", comingUp: "Coming up", planFreeToday: "Nothing planned today. Free day.", nextUp: "Next up", planSomething: "Plan something",
     planEmptyT: "Your next 8 days are open", planEmptyB: "Add a task, then tap Schedule to give it a day and time. It shows up here.", connectCal: "Connect Google Calendar", reconnect: "Reconnect Google Calendar",
     calNote: "Samsung Calendar and Apple Calendar both show your Google calendars, so this covers all three.",
     tasks: "Tasks", noTasks: "No tasks. Nice.", addTask: "Add a task", add: "Add", overdue: "Overdue", due: "Due",
@@ -91,7 +91,7 @@ const T = {
     confirmSent: "계정이 만들어졌어요. 이메일에서 확인한 뒤 여기서 로그인하세요.", badLogin: "아이디나 비밀번호가 틀렸어요.", newPw: "새 비밀번호", changePw: "비밀번호 변경", pwChanged: "비밀번호가 변경됐어요.", account: "계정", shortPw: "8자 이상 입력하세요.",
     checkin: "체크인", howWas: (d) => `${d} 어땠어요?`, yesterday: "어제", mood: "기분", note: "메모", notePh: "오늘 하루를 한 줄로",
     save: "저장", saved: "저장됨", done: "완료", edit: "수정", cancel: "취소", delete: "삭제", deleted: "삭제됨",
-    events: "일정", noEvents: "일정이 없어요.", comingUp: "다가오는 일정", planFreeToday: "오늘은 계획이 없어요. 자유로운 하루!", nextUp: "다음 일정", planSomething: "계획 세우기",
+    events: "일정", noEvents: "일정이 없어요.", vCal: "달력", vList: "목록", history: "기록", monthEmpty: "이번 달은 아직 기록이 없어요.", goodShort: "좋은 날", journaledShort: "일기", bestShort: "최고", keyJournal: "일기", keyHabits: "습관", nEntries: (n) => `${n}개`, tasksDone: "완료한 할 일", editDay: "이날 수정", rateDay: "이날 점수 매기기", comingUp: "다가오는 일정", planFreeToday: "오늘은 계획이 없어요. 자유로운 하루!", nextUp: "다음 일정", planSomething: "계획 세우기",
     planEmptyT: "앞으로 8일이 비어 있어요", planEmptyB: "할 일을 추가하고 \"일정 잡기\"를 누르면 날짜와 시간을 정할 수 있어요. 여기에 나타나요.", connectCal: "Google 캘린더 연결", reconnect: "Google 캘린더 다시 연결",
     calNote: "삼성 캘린더와 Apple 캘린더 모두 Google 캘린더를 보여줘서, 이것 하나로 세 곳이 다 연결돼요.",
     tasks: "할 일", noTasks: "할 일이 없어요.", addTask: "할 일 추가", add: "추가", overdue: "지남", due: "마감",
@@ -217,8 +217,8 @@ async function load() {
   const since = add(today(), -400);
   const [st, ds, js, ts, hs] = await Promise.all([
     sb.from("settings").select("*").maybeSingle(),
-    sb.from("days").select("*").gte("day", since).order("day", { ascending: false }),
-    sb.from("journal_entries").select("*").order("day", { ascending: false }).order("created_at", { ascending: false }).limit(200),
+    sb.from("days").select("*").order("day", { ascending: false }),
+    sb.from("journal_entries").select("*").order("day", { ascending: false }).order("created_at", { ascending: false }).limit(5000),
     sb.from("tasks").select("*").neq("status", "dropped").order("sort_order").order("created_at"),
     sb.from("habits").select("*").order("sort_order").order("created_at"),
   ]);
@@ -395,7 +395,7 @@ const HELP = {
     tasks: ["Tasks", "Quick to-dos. Tap the circle when one is done and tap again to undo. Overdue tasks turn red, but they never disappear on their own."],
     journal: ["Evening reflection", "After 5 PM a question shows up. Write as much or as little as you like, or tap Another question if tonight's doesn't fit. Entries stay in your account and you can edit them anytime."],
     weekly: ["Weekly review", "Once a week, look back at the last 7 days next to your notes and the week ahead. Then write what went well, what was hard, and one thing to carry into next week. On Sunday evening a reminder can open it for you."],
-    days: ["Days", "Every day you rate becomes a colored square: orange and red were harder days, blue and green were good ones, gold is a 9. Tap any square to see or change that day."],
+    days: ["Days", "Every day you rate becomes a colored square: orange and red were harder days, blue and green were good ones, gold is a 9. Tap any square to see or change that day. Below it, History shows your days as a month calendar or as month cards: switch with Calendar / List, and tap a day to see everything you logged."],
     insights: ["Insights", "The tiles sum up your last 7 days. Patterns compare groups of days with your usual: a bar to the right (in your accent color) means those days tend to run higher, a blue bar to the left means lower. It's simple math on your own ratings. There's no AI, and nothing reads your journal text."],
     patterns: ["How patterns are calculated", "Your usual is your average over the last 90 days. For each habit, weekday and journaling, the app compares those days with the rest. Small groups are blended with 3 ordinary days first, so a few lucky days can't make a big claim. Only differences of 0.3 or more appear, with the number of days behind each one. A pattern isn't proof of cause. It's a nudge to notice."],
     habits: ["Habits", "Optional. Choose a few things you want to notice (studying, exercise, seeing friends…) and tap them in your check-in on the days you did them. After a few weeks, Patterns shows how your days tend to go with and without each one. Removing a habit keeps its history."],
@@ -413,7 +413,7 @@ const HELP = {
     tasks: ["할 일", "간단한 할 일 목록이에요. 끝나면 동그라미를 누르고, 다시 누르면 취소돼요. 기한이 지난 할 일은 빨간색이 되지만 저절로 사라지지는 않아요."],
     journal: ["저녁 회고", "오후 5시 이후에 질문이 나와요. 길게 써도, 짧게 써도 괜찮아요. 오늘 질문이 안 맞으면 '다른 질문'을 눌러요. 기록은 본인 계정에 남고 언제든 고칠 수 있어요."],
     weekly: ["주간 회고", "일주일에 한 번, 지난 7일을 메모와 다음 주 일정과 함께 돌아봐요. 그리고 잘된 것, 힘들었던 것, 다음 주에 가져갈 한 가지를 써요. 일요일 저녁 알림으로 바로 열 수도 있어요."],
-    days: ["하루", "점수 매긴 날은 색깔 칸이 돼요. 주황색과 빨간색은 힘들었던 날, 파란색과 초록색은 좋은 날, 금색은 9점이에요. 칸을 누르면 그날을 보거나 고칠 수 있어요."],
+    days: ["하루", "점수 매긴 날은 색깔 칸이 돼요. 주황색과 빨간색은 힘들었던 날, 파란색과 초록색은 좋은 날, 금색은 9점이에요. 칸을 누르면 그날을 보거나 고칠 수 있어요. 아래 기록에서는 날들을 달력이나 월별 카드로 볼 수 있어요. 달력/목록으로 바꾸고, 날짜를 누르면 그날 남긴 모든 걸 볼 수 있어요."],
     insights: ["인사이트", "위의 칸들은 지난 7일 요약이에요. 패턴은 어떤 날들을 평소와 비교해요. 오른쪽 막대(강조색)는 그런 날이 평소보다 높은 편, 왼쪽 파란색 막대는 낮은 편이라는 뜻이에요. 본인 점수로 하는 간단한 계산이에요. AI는 없고, 일기 내용은 아무것도 읽지 않아요."],
     patterns: ["패턴은 어떻게 계산하나요", "평소 점수는 지난 90일 평균이에요. 습관, 요일, 일기 쓴 날마다 그날들과 나머지 날을 비교해요. 날이 적으면 먼저 평범한 날 3일을 섞어서, 운 좋은 며칠만으로 큰 결론이 나오지 않게 해요. 0.3 이상 차이만, 몇 일을 기준으로 했는지와 함께 보여줘요. 패턴은 원인의 증거가 아니라 한번 눈여겨보라는 신호예요."],
     habits: ["습관", "선택 사항이에요. 눈여겨보고 싶은 것 몇 가지를 고르고 (공부, 운동, 친구 만남…) 한 날에는 체크인에서 눌러요. 몇 주 지나면 패턴에서 각 습관을 한 날과 안 한 날이 어떻게 다른지 보여줘요. 습관을 삭제해도 기록은 남아요."],
@@ -449,8 +449,11 @@ function vGuide() {
 
 // ---------- app updates, coming soon, feedback ----------
 // Bump APP_VERSION and add an UPDATES entry on every release she should hear about. Newest first.
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const UPDATES = [
+  { v: "1.5", date: "2026-12-11",
+    en: ["History in Days and Journal: a month calendar or month cards, your choice (Calendar / List).", "Tap any day to see everything from it: rating, mood, habits, note, journal and tasks done."],
+    ko: ["하루와 일기 탭에 기록 보기가 생겼어요: 달력이나 월별 카드 중에서 골라요 (달력 / 목록).", "날짜를 누르면 그날의 점수, 기분, 습관, 메모, 일기, 완료한 할 일을 한 번에 볼 수 있어요."] },
   { v: "1.4", date: "2026-12-11",
     en: ["Plan shows what's next when today is free, and tips for planning when the week is empty."],
     ko: ["오늘 계획이 없으면 다음 일정을 보여주고, 한 주가 비어 있으면 계획하는 방법을 알려줘요."] },
@@ -532,6 +535,95 @@ async function sendFeedback() {
   const { error } = await sb.from("feedback").insert({ kind, message, screen: S.view, app_version: APP_VERSION });
   if (error) return toast(error.message, true);
   toast(A("fbSent")); sheetFeedback(kind);
+}
+
+// ---------- history: month calendar or month cards (her choice), full day view ----------
+const ym = (d) => d.slice(0, 7);
+const monthName = (m) => parse(m + "-01").toLocaleDateString(loc(), { year: "numeric", month: "long" });
+const journalOn = (d) => S.journal.filter((j) => j.day === d);
+const histView = (k, dflt) => localStorage.getItem("nw.view." + k) || dflt;
+function viewSwitch(k, dflt) {
+  const v = histView(k, dflt);
+  return `<div class="seg">${[["cal", t("vCal")], ["list", t("vList")]].map(([x, l]) => `<button class="${v === x ? "on" : ""}" data-act="histView" data-k="${k}" data-v="${x}">${l}</button>`).join("")}</div>`;
+}
+function monthStats(m) {
+  const ds = S.days.filter((d) => ym(d.day) === m && d.rank != null), rs = ds.map((d) => d.rank);
+  const best = [...ds].sort((a, b) => b.rank - a.rank || b.day.localeCompare(a.day))[0];
+  const jdays = new Set(S.journal.filter((j) => ym(j.day) === m && j.kind === "evening").map((j) => j.day)).size;
+  return { n: ds.length, avg: rs.length ? mean(rs) : null, good: rs.filter((r) => r >= 6).length, journaled: jdays, best };
+}
+function monthSummary(m) {
+  const s = monthStats(m);
+  if (!s.n && !s.journaled) return `<div class="small muted">${t("monthEmpty")}</div>`;
+  return `<div class="msum"><span><b style="color:${s.avg != null ? rankColor(Math.round(s.avg)) : "inherit"}">${s.avg != null ? s.avg.toFixed(1) : "–"}</b> ${t("avg")}</span>
+    <span><b>${s.good}</b>/${s.n} ${t("goodShort")}</span><span><b>${s.journaled}</b> ${t("journaledShort")}</span>
+    ${s.best ? `<span>${t("bestShort")} <b style="color:${rankColor(s.best.rank)}">${s.best.rank}</b> ${fmtDay(s.best.day, { month: "short", day: "numeric" })}</span>` : ""}</div>`;
+}
+function monthCalendar(k) {
+  const m = S["cal_" + k] || ym(today()), first = parse(m + "-01"), lead = first.getDay();
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const dows = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, 1 + i).toLocaleDateString(loc(), { weekday: "narrow" })); // Feb 1 2026 is a Sunday
+  let cells = dows.map((w) => `<div class="mc-h">${w}</div>`).join("") + `<div></div>`.repeat(lead);
+  for (let i = 1; i <= days; i++) {
+    const d = `${m}-${String(i).padStart(2, "0")}`, row = dayRow(d), r = row?.rank ?? null, fut = d > today();
+    const hasJ = journalOn(d).some((j) => j.kind === "evening"), hasH = row?.habits && Object.keys(row.habits).length;
+    cells += `<button class="mc-d ${d === today() ? "today" : ""} ${fut ? "fut" : ""}" ${fut ? "disabled" : `data-act="dayView" data-day="${d}"`}
+      style="${r != null ? `background:color-mix(in srgb, ${rankColor(r)} 30%, var(--card));border-color:${rankColor(r)}` : ""}">
+      <span class="n">${i}</span>${r != null ? `<span class="r" style="color:${rankColor(r)}">${r}</span>` : ""}
+      <span class="marks">${hasJ ? `<i class="dot"></i>` : ""}${hasH ? `<i class="tick">✓</i>` : ""}</span></button>`;
+  }
+  const canNext = m < ym(today());
+  return `<div class="mc-nav"><button class="btn ghost small" data-act="calMove" data-k="${k}" data-n="-1" aria-label="prev">‹</button><b>${monthName(m)}</b>
+    <button class="btn ghost small" data-act="calMove" data-k="${k}" data-n="1" ${canNext ? "" : "disabled"} aria-label="next">›</button></div>
+    ${monthSummary(m)}<div class="mcal">${cells}</div>
+    <div class="small muted mc-key"><span><i class="dot"></i> ${t("keyJournal")}</span><span><i class="tick">✓</i> ${t("keyHabits")}</span></div>`;
+}
+// Month cards: newest first, the current month open; year headers once there's more than one year.
+function monthCards(k, rowsFor) {
+  const months = [...new Set([...S.days.map((d) => ym(d.day)), ...S.journal.map((j) => ym(j.day))])].filter((m) => rowsFor(m).length).sort().reverse();
+  if (!months.length) return `<div class="empty">${k === "journal" ? t("noEntries") : t("notRanked")}</div>`;
+  const open = S["open_" + k] ||= new Set([months[0]]);
+  const years = new Set(months.map((m) => m.slice(0, 4)));
+  let out = "", lastY = null;
+  for (const m of months) {
+    if (years.size > 1 && m.slice(0, 4) !== lastY) { lastY = m.slice(0, 4); out += `<div class="yhead">${lastY}</div>`; }
+    const s = monthStats(m), rows = rowsFor(m), isOpen = open.has(m);
+    out += `<div class="mcard ${isOpen ? "open" : ""}"><button class="mc-head" data-act="monthToggle" data-k="${k}" data-m="${m}">
+      <span><b>${monthName(m)}</b><span class="small muted"> · ${k === "journal" ? t("nEntries", rows.length) : t("nDays", s.n)}${s.avg != null ? ` · ${t("avg")} ${s.avg.toFixed(1)}` : ""}</span></span><span class="chev">${isOpen ? "▾" : "▸"}</span></button>
+      ${isOpen ? `<div class="mc-body">${rows.join("")}</div>` : ""}</div>`;
+  }
+  return out;
+}
+const rankChip = (r) => (r != null ? `<span class="rchip" style="background:${rankColor(r)}">${r}</span>` : `<span class="rchip none">·</span>`);
+function dayRowsFor(m) {
+  return S.days.filter((d) => ym(d.day) === m).sort((a, b) => b.day.localeCompare(a.day)).map((d) => `<button class="hrow" data-act="dayView" data-day="${d.day}">
+    ${rankChip(d.rank)}<span class="hmain"><span class="small muted">${fmtDay(d.day)}${d.mood ? ` · ${esc(moodName(d.mood))}` : ""}${journalOn(d.day).length ? " · ✎" : ""}</span>
+    ${d.note ? `<span class="hnote">${esc(d.note)}</span>` : ""}</span></button>`);
+}
+function journalRowsFor(m) {
+  return S.journal.filter((j) => ym(j.day) === m).map((j) => `<button class="hrow" data-act="dayView" data-day="${j.day}">
+    ${rankChip(rankOn(j.day))}<span class="hmain"><span class="small muted">${fmtDay(j.day)}${j.kind === "weekly" ? ` · ${t("weekly")}` : ""}</span>
+    ${j.prompt && j.kind !== "weekly" ? `<span class="small" style="font-weight:600">${esc(j.prompt)}</span>` : ""}<span class="hnote">${esc(j.body.length > 160 ? j.body.slice(0, 160) + "…" : j.body)}</span></span></button>`);
+}
+function historyCard(k, dflt, rowsFor, title) {
+  const v = histView(k, dflt);
+  return `<section class="card">${hh(title, k === "journal" ? "journal" : "days", viewSwitch(k, dflt))}${v === "cal" ? monthCalendar(k) : monthCards(k, rowsFor)}</section>`;
+}
+// Everything captured for one day in one place.
+function sheetDayView(d) {
+  const row = dayRow(d), L = t("rankLabels"), js = journalOn(d), hs = activeHabits().concat((S.habits || []).filter((h) => !h.active));
+  const done = S.tasks.filter((x) => x.status === "done" && x.done_at && iso(new Date(x.done_at)) === d);
+  const hab = row?.habits ? Object.keys(row.habits).map((id) => hs.find((h) => h.id === id)).filter(Boolean) : [];
+  openSheet(`<h3>${parse(d).toLocaleDateString(loc(), { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</h3>
+    ${row?.rank != null ? `<div class="dv-rank"><span class="bigrank" style="color:${rankColor(row.rank)}">${row.rank}</span><span><b>${L[row.rank]}</b>${row.mood ? `<br><span class="muted">${esc(moodName(row.mood))}</span>` : ""}</span></div>` : `<div class="muted">${t("notRanked")}</div>`}
+    ${hab.length ? `<div class="chips">${hab.map((h) => `<span class="chip on">${esc(h.emoji || "")} ${esc(h.name)}</span>`).join("")}</div>` : ""}
+    ${row?.note ? `<div class="dv-note">“${esc(row.note)}”</div>` : ""}
+    ${js.map((j) => `<div class="entry"><div class="small muted">${j.kind === "weekly" ? t("weekly") : esc(j.prompt || t("evening"))}</div><div class="body">${esc(j.body)}</div>
+      <button class="link small" data-act="openEntry" data-id="${j.id}">${t("edit")}</button></div>`).join("")}
+    ${done.length ? `<div><div class="dayh">${t("tasksDone")}</div>${done.map((x) => `<div class="small">✓ ${esc(x.title)}</div>`).join("")}</div>` : ""}
+    <div class="row"><button class="btn" data-act="dayEdit" data-day="${d}">${row?.rank != null ? t("editDay") : t("rateDay")}</button>
+      ${d === today() || js.some((j) => j.kind === "evening") ? "" : `<button class="btn ghost" data-act="writeFor" data-day="${d}">${t("write")}</button>`}
+      <button class="btn ghost" data-act="close">${lang() === "ko" ? "닫기" : "Close"}</button></div>`);
 }
 
 // ---------- views ----------
@@ -721,12 +813,9 @@ function vCalendar() {
     <div class="col">${tasksCard((x) => !x.scheduled_start, t("unscheduled"))}${tasksCard((x) => !!x.scheduled_start && iso(new Date(x.scheduled_start)) >= today(), t("scheduled"), false)}</div></div>`;
 }
 function vJournal() {
-  const ents = S.journal.filter((j) => j.kind !== "weekly");
   return `${head(t("journal"), "journal", `<button class="btn ghost" data-act="weekly">${t("weekly")}</button>`)}
     <div class="panes"><div class="col">${journalPrompt()}</div>
-    <div class="col"><section class="card"><h2>${t("entries")}</h2>${S.journal.map((j) => `<div class="entry" data-act="openEntry" data-id="${j.id}" style="cursor:pointer">
-      <div class="spread small muted"><span>${fmtDay(j.day)}${j.kind === "weekly" ? ` · ${t("weekly")}` : ""}</span><b style="color:${rankColor(rankOn(j.day))}">${rankOn(j.day) ?? ""}</b></div>
-      ${j.prompt ? `<div class="small" style="font-weight:600">${esc(j.prompt)}</div>` : ""}<div class="body">${esc(j.body.length > 280 ? j.body.slice(0, 280) + "…" : j.body)}</div></div>`).join("") || `<div class="empty">${t("noEntries")}</div>`}</section></div></div>`;
+    <div class="col">${historyCard("journal", "list", journalRowsFor, t("entries"))}</div></div>`;
 }
 function heatmap(year) {
   const start = `${year}-01-01`, lead = parse(start).getDay(); let cells = "";
@@ -742,8 +831,7 @@ function vDays() {
     <section class="card"><h2>${t("year")} ${yr}</h2>${heatmap(yr)}<div class="spread small muted" style="margin-top:8px"><span>${t("avg")} ${rs.length ? mean(rs).toFixed(1) : "–"} · ${rs.filter((r) => r >= 6).length} ${t("goodDays")}</span>
     <span class="legend">1 ${[1, 4, 5, 6, 7, 8, 9].map((r) => `<i style="background:${rankColor(r)}"></i>`).join("")} 9</span></div></section>
     ${checkinCard(today(), lang() === "ko" ? "오늘" : "today")}</div>
-    <div class="col"><section class="card"><h2>${t("recent")}</h2><div class="list">${S.days.slice(0, 30).map((d) => `<div class="item" style="grid-template-columns:96px 1fr auto;cursor:pointer" data-act="day" data-day="${d.day}">
-      <span class="muted small">${fmtDay(d.day)}</span><span>${esc(d.note || "")}${d.mood ? ` <span class="muted small">· ${t("moods")[MOOD_KEYS.indexOf(d.mood)] ?? ""}</span>` : ""}</span><b style="color:${rankColor(d.rank)}">${d.rank ?? ""}</b></div>`).join("") || `<div class="empty">${t("notRanked")}</div>`}</div></section></div></div>`;
+    <div class="col">${historyCard("days", "cal", dayRowsFor, t("history"))}</div></div>`;
 }
 function vSettings() {
   const st = S.settings, th = localStorage.getItem("nw.theme") || "auto", ac = localStorage.getItem("nw.accent") || "pink";
@@ -973,7 +1061,7 @@ function sheetWrite(kind, entry = null) {
   const prompt = entry?.prompt ?? (kind === "evening" ? PROMPTS[lang()][S.promptIx % PROMPTS.en.length] : kind === "weekly" ? t("weekly") : "");
   openSheet(`<h3>${esc(prompt || t("journal"))}</h3><div class="small muted">${fmtDay(entry?.day || today(), { weekday: "long", month: "long", day: "numeric" })}</div>
     <textarea id="jBody" rows="10" placeholder="${kind === "weekly" ? t("weeklyPh") : ""}">${esc(entry?.body)}</textarea>
-    <div class="row"><button class="btn" data-act="saveEntry" data-kind="${kind}" data-id="${entry?.id ?? ""}" data-prompt="${esc(prompt)}">${t("save")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+    <div class="row"><button class="btn" data-act="saveEntry" data-kind="${kind}" data-id="${entry?.id ?? ""}" data-day="${entry?.day || today()}" data-prompt="${esc(prompt)}">${t("save")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   setTimeout(() => $("#jBody")?.focus(), 50);
 }
 function sheetWeekly() {
@@ -1030,7 +1118,12 @@ document.addEventListener("click", async (e) => {
   }
   else if (act === "mood") { S.checkinOpen = d.day; await saveDay(d.day, { mood: dayRow(d.day)?.mood === d.m ? null : d.m }); if (!$("#sheet").hidden) sheetDay(d.day); }
   else if (act === "note") { await saveDay(d.day, { note: $(`#note-${d.day}`).value.trim() || null }); if (!$("#sheet").hidden) closeSheet(); }
-  else if (act === "day") sheetDay(d.day);
+  else if (act === "day" || act === "dayView") sheetDayView(d.day);
+  else if (act === "dayEdit") sheetDay(d.day);
+  else if (act === "writeFor") sheetWrite("evening", { day: d.day, prompt: PROMPTS[lang()][S.promptIx % PROMPTS.en.length], body: "" });
+  else if (act === "histView") { localStorage.setItem("nw.view." + d.k, d.v); render(); }
+  else if (act === "calMove") { const m = S["cal_" + d.k] || ym(today()), x = parse(m + "-01"); x.setMonth(x.getMonth() + +d.n); S["cal_" + d.k] = iso(x).slice(0, 7); render(); }
+  else if (act === "monthToggle") { const o = S["open_" + d.k] ||= new Set(); o.has(d.m) ? o.delete(d.m) : o.add(d.m); render(); }
   else if (act === "addTask") { const v = $("#newTask").value.trim(); if (v) addTask(v); }
   else if (act === "toggle") { const x = S.tasks.find((k) => k.id === d.id); patchTask(d.id, x.status === "done" ? { status: "open", done_at: null } : { status: "done", done_at: new Date().toISOString() }); }
   else if (act === "sched") sheetSchedule(d.id);
@@ -1039,7 +1132,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "write") sheetWrite(d.kind);
   else if (act === "nextPrompt") { S.promptIx++; render(); }
   else if (act === "openEntry") { const j = S.journal.find((k) => k.id === d.id); j.kind === "weekly" ? sheetWeekly() : sheetWrite(j.kind, j); }
-  else if (act === "saveEntry") { const body = $("#jBody").value.trim(); if (body) saveJournal({ id: d.id || null, kind: d.kind, prompt: d.prompt, body, day: S.journal.find((j) => j.id === d.id)?.day || today() }); }
+  else if (act === "saveEntry") { const body = $("#jBody").value.trim(); if (body) saveJournal({ id: d.id || null, kind: d.kind, prompt: d.prompt, body, day: S.journal.find((j) => j.id === d.id)?.day || d.day || today() }); }
   else if (act === "weekly") sheetWeekly();
   else if (act === "close") closeSheet();
   else if (act === "google") connectGoogle();
