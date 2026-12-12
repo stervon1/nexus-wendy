@@ -5,6 +5,10 @@
   --accent: #0C9469; --amber: #C9661C; --blue: #2A72C2; --violet: #6352CF; --move: #CC2653; --gold: #A07C00;
   --pink: #D2557A; --on-accent: #FFFFFF; --shadow: rgba(60, 50, 30, 0.14);
   --r: 14px;
+  /* Day rating scale, 1 to 9: warm = below average, gray = 5, teal = above. --rN fill, --fN text on the fill, --kN text on the card. */
+  --r1: #8A021C; --r2: #AE2005; --r3: #C05101; --r4: #C87C2F; --r5: #ADAAA5; --r6: #2EA2AE; --r7: #0A8794; --r8: #076B7D; --r9: #024F68;
+  --f1: #FFFFFF; --f2: #FFFFFF; --f3: #FFFFFF; --f4: #16191D; --f5: #16191D; --f6: #16191D; --f7: #FFFFFF; --f8: #FFFFFF; --f9: #FFFFFF;
+  --k1: #8A021C; --k2: #AE2005; --k3: #B94E00; --k4: #A25D04; --k5: #716E6A; --k6: #037A84; --k7: #047A86; --k8: #076B7D; --k9: #024F68;
   --font: "Geist", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Samsung Sans", sans-serif;
   color-scheme: light;
 }
@@ -12,6 +16,10 @@
   --bg: #0A0C0F; --card: #15181D; --line: #1F232A; --text: #F2F4F7; --muted: #8E9399; --faint: #23272E;
   --accent: #2EE6A6; --amber: #FF9A52; --blue: #6CB8FF; --violet: #8B7CF6; --move: #FA3C6E; --gold: #FFD60A;
   --pink: #FF7AA2; --on-accent: #06281C; --shadow: rgba(0, 0, 0, 0.4); color-scheme: dark;
+  /* Day rating scale, 1 to 9: warm = below average, gray = 5, teal = above. --rN fill, --fN text on the fill, --kN text on the card. */
+  --r1: #FE9498; --r2: #F66E5C; --r3: #CC6526; --r4: #9D5C23; --r5: #55585C; --r6: #267C85; --r7: #0698A4; --r8: #0BB2C5; --r9: #26CDE7;
+  --f1: #16191D; --f2: #16191D; --f3: #FFFFFF; --f4: #FFFFFF; --f5: #FFFFFF; --f6: #FFFFFF; --f7: #16191D; --f8: #16191D; --f9: #16191D;
+  --k1: #FE9498; --k2: #F66E5C; --k3: #CC6526; --k4: #B4713A; --k5: #7D8185; --k6: #3A8C95; --k7: #0698A4; --k8: #0BB2C5; --k9: #26CDE7;
 }
 :root[data-accent="pink"] { --accent: var(--pink); --on-accent: #FFFFFF; }
 :root[lang="ko"] body { word-break: keep-all; }
@@ -85,7 +93,7 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 /* Rank picker (Day Rank port) */
 .ranks { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
 .ranks button { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
-.ranks button.on { color: #fff; border-color: transparent; }
+.ranks button.on { color: #fff; border-color: transparent; box-shadow: none !important; }
 .bigrank { font-size: 40px; font-weight: 800; line-height: 1; }
 
 /* Tasks and events */
@@ -113,11 +121,21 @@ label.f { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); font-
 .spreadbook { display: grid; gap: 16px; }
 @media (min-width: 720px) { .spreadbook { grid-template-columns: 1fr 1fr; } }
 
-/* Year grid (NEXUS heatmap port) */
-.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; overflow-x: auto; padding-bottom: 4px; }
-.heat i { width: 11px; height: 11px; border-radius: 2px; cursor: pointer; }
-.legend { display: inline-flex; gap: 3px; align-items: center; }
-.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+/* Year grid: one row per month, 31 columns, sized to the card so the whole year shows with no scrolling */
+.yr { display: grid; grid-template-columns: 27px repeat(31, minmax(0, 1fr)); gap: 2px 1.5px; align-items: center; }
+.yr .yh { font-size: 9px; line-height: 10px; height: 10px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yr .ym { border: 0; background: none; padding: 0; height: 14px; line-height: 14px; font: inherit; font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: left; white-space: nowrap; cursor: pointer; }
+.yr i { height: 14px; border-radius: 2px; background: var(--faint); cursor: pointer; }
+.yr i.x { background: none; cursor: default; }
+.yr i.fut { background: none; box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
+.yr i.today { outline: 2px solid var(--text); outline-offset: 1px; }
+@media (min-width: 720px) { .yr { gap: 3px 2px; } .yr i, .yr .ym { height: 16px; line-height: 16px; } }
+.rkey { display: flex; align-items: center; gap: 2px; margin-top: 10px; }
+.rkey i { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rkey span { font-size: 11.5px; color: var(--muted); padding: 0 4px; white-space: nowrap; }
+.ykey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.ykey i { display: inline-block; width: 9px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; background: var(--faint); }
+.ykey i.fut { background: none; box-shadow: inset 0 0 0 1px var(--line); }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .wday { border: 1px solid var(--line); border-radius: 10px; padding: 6px 2px; text-align: center; cursor: pointer; }
 .wday .d { font-size: 11px; color: var(--muted); }
@@ -239,7 +257,10 @@ ul.upd li { margin: 3px 0; }
 .mc-d .n { position: absolute; top: 3px; left: 5px; font-size: 10.5px; color: var(--muted); }
 .mc-d .r { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mc-d .marks { position: absolute; bottom: 2px; right: 4px; display: flex; gap: 2px; align-items: center; }
-.mc-d.today { box-shadow: 0 0 0 2px var(--accent); }
+.mc-d.rated .n { color: inherit; opacity: .85; }
+.mc-d.rated .dot { background: currentColor; }
+.mc-d.rated .tick { color: inherit; }
+.mc-d.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
 .mc-d.fut { opacity: .35; cursor: default; }
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--violet); }
 .tick { font-style: normal; font-size: 9px; font-weight: 800; color: var(--accent); }
