@@ -85,7 +85,7 @@ section>h1:focus,section>h2:focus{outline:0}
 <svg class="paws" viewBox="0 0 150 34" aria-hidden="true"><g fill="var(--paw,#ffd2c2)" stroke="var(--pawl,#e8705a)" stroke-width="2"><rect x="4" y="2" width="40" height="29" rx="14"/><rect x="106" y="2" width="40" height="29" rx="14"/></g><path d="M18 20v9M30 20v9M120 20v9M132 20v9" stroke="var(--pawl,#e8705a)" stroke-width="2" stroke-linecap="round"/></svg>
 
 <section id="s0">
-<div><p class="sub">결재 요청서</p><h1 tabindex="-1">Your 따까리 needs approval, 누나</h1></div>
+<div><p class="sub">결재 요청서</p><h1 tabindex="-1">I need your approval, 누나</h1></div>
 <p>One official request for the boss's time. You choose what we do and when. I handle everything else.</p>
 <div class="sign"><div><b>따까리</b><span class="sig">Sterling</span></div><div><b>Boss</b><span class="sub">waiting…</span></div></div>
 <button class="go" id="open">Review the request</button>
@@ -153,7 +153,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-sp
 
 <section id="s4" hidden>
 <h2 tabindex="-1">Request denied</h2>
-<p>Understood, boss. No hard feelings. The 따까리 will try again another week.</p>
+<p>Understood, boss. No hard feelings. I'll try again another week.</p>
 <label>Your reply<textarea id="reply2" rows="2" readonly>Request denied. Boss is busy. Try again another week.</textarea></label>
 <button class="go" id="copy2">Copy reply</button>
 <button class="quiet" data-to="0">I changed my mind</button>
@@ -202,7 +202,7 @@ function reply(){return "승인 (approved)\nWhat: "+what()+"\nWhen: "+when().rep
 function draw(){
   document.body.dataset.look=["cat","dino","zombie","orca","cat"][st.step];
   for(let i=0;i<5;i++)$("s"+i).hidden=st.step!==i;
-  $("no").textContent=["Reject","Reject? The 따까리 worked hard on this","The cat is disappointed. Reject anyway"][st.no];
+  $("no").textContent=["Reject","Reject? I worked hard on this","The cat is disappointed. Reject anyway"][st.no];
   $("acts").innerHTML=ACTS.map((a,i)=>`<button data-act="${i}" aria-pressed="${st.act===i}"><strong>${a[0]}</strong><span>${a[1]}</span></button>`).join("");
   $("ownwrap").hidden=st.act!==5;$("gwrap").hidden=st.act!==0;
   $("genres").innerHTML=GENRES.map((g,i)=>`<button data-genre="${i}" aria-pressed="${st.genre===i}">${g}</button>`).join("");
