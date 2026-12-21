@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Request for the boss</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Request for the boss">
+<meta property="og:description" content="Paperwork. Needs your stamp.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff9a7f,#7d3a30);--paper:light-dark(#fff,#26201f);--ink:light-dark(#2b1b18,#fbeee9);--soft:light-dark(#6d534d,#d0b5ad);--line:light-dark(#2b1b18,#8d726b);--tint:light-dark(#ffe9e2,#40302d);--red:light-dark(#cf1f2b,#ff6d6d);--btn:light-dark(#2b1b18,#ffb09a);--btnink:light-dark(#fff,#2b1b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,9vw,46px)}h2{font-size:30px}
+p{margin:0}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{transition:background-color .35s}
+[data-look=dino]{--bg:light-dark(#ffc845,#6b4d0c);--tint:light-dark(#fff1cc,#3d3424);--soft:light-dark(#655532,#d3c3a0);--paw:#6dbb62;--pawl:#357a3b}
+[data-look=zombie]{--bg:light-dark(#b9a2ec,#46356f);--tint:light-dark(#efe8fd,#352e45);--soft:light-dark(#5e5377,#c6bbdd);--paw:#b4cf96;--pawl:#64804d}
+[data-look=orca]{--bg:light-dark(#6fc3ee,#17506f);--tint:light-dark(#dff2fc,#223843);--soft:light-dark(#44606f,#adc9d6);--paw:#232935;--pawl:#515c70}
+</style>
+</head>
+<body data-look="cat">
+<style>
+main{width:min(100%,520px);margin:auto;padding:20px 16px 40px}
+.cat{display:none;width:210px;margin:0 auto -34px;position:relative}
+[data-look=cat] .kcat,[data-look=dino] .kdino,[data-look=zombie] .kzombie,[data-look=orca] .korca{display:block;animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{0%{transform:translateY(80px)}100%{transform:none}}
+.eye{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.paper{background:var(--paper);border-radius:6px;padding:28px 22px 24px;position:relative;box-shadow:0 10px 0 rgb(80 20 10/.18)}
+.paws{position:absolute;top:-12px;left:50%;width:150px;margin-left:-75px}
+section{display:grid;gap:18px}
+section>h1:focus,section>h2:focus{outline:0}
+.sub{color:var(--soft)}
+.sign{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line)}
+.sign>*{display:grid;grid-template-rows:auto 104px;place-items:center;text-align:center;border:0;padding:0;background:none}
+.sign>*+*{border-left:2px solid var(--line)}
+.sign b{width:100%;padding:6px;border-bottom:2px solid var(--line);font-weight:500;font-size:15px}
+.sig{font-family:Jua,sans-serif;font-size:25px;transform:rotate(-7deg)}
+.go{border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font-weight:700;padding:14px 18px;min-height:52px;width:100%}
+.go:disabled{opacity:.4;cursor:default}
+.quiet{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:var(--soft);min-height:44px;padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center}.row .go{flex:1}
+</style>
+<main>
+<svg class="cat kcat" viewBox="0 0 210 130" role="img" aria-label="A salmon-colored cat peeking over the form">
+<path d="M34 130V62L30 10Q32 3 40 8L74 34Q105 26 136 34L170 8Q178 3 180 10L176 62V130Z" fill="#ffd2c2"/>
+<path d="M136 34L170 8Q178 3 180 10L176 62V130H128Q158 84 136 34Z" fill="#f3b5a0"/>
+<path d="M42 21L64 38Q50 44 43 54ZM168 21L146 38Q160 44 167 54Z" fill="#e8705a"/>
+<path d="M97 32h16l-3 26h-10zM78 35l12-2 1 18-7 1zM120 33l12 2-6 17-7-1z" fill="#e8705a"/>
+<g class="eye" fill="#2b1b18"><ellipse cx="73" cy="78" rx="10" ry="13"/><ellipse cx="137" cy="78" rx="10" ry="13"/><circle cx="77" cy="73" r="3.5" fill="#fff"/><circle cx="141" cy="73" r="3.5" fill="#fff"/></g>
+<path d="M99 90h12l-6 7z" fill="#cf1f2b"/>
+<path d="M105 97q-7 9-14 2M105 97q7 9 14 2M52 90l-34-5M52 97l-33 5M158 90l34-5M158 97l33 5" fill="none" stroke="#2b1b18" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<svg class="cat kdino" viewBox="0 0 210 130" role="img" aria-label="A green dinosaur peeking over the form">
+<path d="M66 34L70 10L88 22L105 0L122 22L140 10L144 34Z" fill="#ef6a3a"/>
+<path d="M46 130V62Q46 16 105 16T164 62V130Z" fill="#6dbb62"/><path d="M140 26Q164 38 164 62V130H138Q156 78 140 26Z" fill="#549f4f"/>
+<ellipse cx="105" cy="78" rx="66" ry="27" fill="#8ed27f"/><path d="M52 80Q105 104 158 80" fill="none" stroke="#24552a" stroke-width="3" stroke-linecap="round"/>
+<path d="M80 89l5 9 6-7zM98 92l6 9 7-9zM119 91l6 8 5-10z" fill="#fff"/><ellipse cx="93" cy="65" rx="3.5" ry="4.5" fill="#24552a"/><ellipse cx="117" cy="65" rx="3.5" ry="4.5" fill="#24552a"/>
+<g class="eye"><circle cx="74" cy="42" r="14" fill="#fff"/><circle cx="136" cy="42" r="14" fill="#fff"/><circle cx="77" cy="44" r="7" fill="#1d2a1e"/><circle cx="133" cy="44" r="7" fill="#1d2a1e"/></g>
+</svg>
+<svg class="cat kzombie" viewBox="0 0 210 130" role="img" aria-label="A friendly zombie peeking over the form">
+<path d="M50 58q-14-2-13 12t15 13zM160 58q14-2 13 12t-15 13z" fill="#93b374"/>
+<path d="M50 130V54Q50 18 105 18T160 54V130Z" fill="#b4cf96"/><path d="M138 26Q160 36 160 54V130H136Q152 78 138 26Z" fill="#93b374"/>
+<path d="M47 60Q38 6 104 7Q172 5 163 60L151 40L140 51L126 35L112 48L98 34L84 49L70 36L60 54Z" fill="#33264d"/>
+<circle cx="82" cy="66" r="15" fill="#fff"/><circle cx="131" cy="68" r="11" fill="#fff"/><g class="eye" fill="#33264d"><circle cx="85" cy="68" r="4.5"/><circle cx="128" cy="69" r="4.5"/></g>
+<path d="M91 89h30M146 60l10 16M145 71l8-6M150 78l8-6" fill="none" stroke="#4b6338" stroke-width="3" stroke-linecap="round"/><path d="M99 89h9v8h-9z" fill="#fff"/>
+</svg>
+<svg class="cat korca" viewBox="0 0 210 130" role="img" aria-label="An orca peeking over the form">
+<path d="M104 24Q100 8 86 8M106 24Q110 8 124 8M105 24V3" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<path d="M38 130Q38 22 105 22T172 130Z" fill="#232935"/><path d="M128 27Q172 42 172 130H146Q160 72 128 27Z" fill="#171b24"/>
+<ellipse cx="70" cy="56" rx="10" ry="17" transform="rotate(28 70 56)" fill="#fff"/><ellipse cx="140" cy="56" rx="10" ry="17" transform="rotate(-28 140 56)" fill="#fff"/>
+<path d="M66 130Q66 80 105 80T144 130Z" fill="#fff"/><path d="M80 84Q105 102 130 84" fill="none" stroke="#e8705a" stroke-width="3.5" stroke-linecap="round"/>
+<g class="eye" fill="#fff"><circle cx="76" cy="78" r="5"/><circle cx="134" cy="78" r="5"/></g><circle cx="77" cy="78" r="2.5" fill="#232935"/><circle cx="133" cy="78" r="2.5" fill="#232935"/>
+</svg>
+<div class="paper">
+<svg class="paws" viewBox="0 0 150 34" aria-hidden="true"><g fill="var(--paw,#ffd2c2)" stroke="var(--pawl,#e8705a)" stroke-width="2"><rect x="4" y="2" width="40" height="29" rx="14"/><rect x="106" y="2" width="40" height="29" rx="14"/></g><path d="M18 20v9M30 20v9M120 20v9M132 20v9" stroke="var(--pawl,#e8705a)" stroke-width="2" stroke-linecap="round"/></svg>
+
+<section id="s0">
+<div><p class="sub">결재 요청서</p><h1 tabindex="-1">Your 따까리 needs approval, 누나</h1></div>
+<p>One official request for the boss's time. You choose what we do and when. I handle everything else.</p>
+<div class="sign"><div><b>따까리</b><span class="sig">Sterling</span></div><div><b>Boss</b><span class="sub">waiting…</span></div></div>
+<button class="go" id="open">Review the request</button>
+<button class="quiet" id="no">Reject</button>
+</section>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts button,.days button,.times button{border:2px solid transparent;background:var(--tint);border-radius:10px;text-align:left;padding:12px;min-height:48px}
+.acts strong{display:block;line-height:1.25}.acts span{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:4px}
+button[aria-pressed=true]{border-color:var(--red)!important;box-shadow:inset 0 0 0 1px var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{border:2px solid transparent;background:var(--tint);border-radius:22px;padding:8px 15px;min-height:44px}
+#gl{font-weight:500}
+label{display:grid;gap:6px;font-weight:500}
+textarea{width:100%;font-size:16px;background:var(--tint);border:2px solid transparent;border-radius:10px;padding:12px;resize:vertical}
+</style>
+<section id="s1" hidden>
+<h2 tabindex="-1">What are we doing?</h2>
+<div class="acts" id="acts"></div>
+<div id="gwrap" hidden><p id="gl">What kind of movie?</p><div class="chips" id="genres" role="group" aria-labelledby="gl"></div></div>
+<label id="ownwrap" hidden>Your orders<textarea id="own" rows="2" maxlength="120" placeholder="Go on, boss"></textarea></label>
+<div class="row"><button class="quiet" data-to="0">Back</button><button class="go" id="n1" disabled>Next, pick a time</button></div>
+</section>
+
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;margin:0 -3px}
+.days button{flex:none;width:68px;text-align:center;padding:8px 4px;line-height:1.3}
+.days strong{display:block;font:400 25px/1.1 Jua,sans-serif}.days span{font-size:14px}
+.times{display:grid;gap:8px}
+.times button{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.times span{font-size:14px;color:var(--soft)}
+</style>
+<section id="s2" hidden>
+<div><h2 tabindex="-1">When is the boss free?</h2><p class="sub">Big times are yours in Korea. Small ones are mine.</p></div>
+<div class="days" id="days"></div>
+<div class="times" id="times" aria-live="polite"></div>
+<label id="twrap" hidden>Then you name the time<textarea id="ownt" rows="2" maxlength="120" placeholder="Sunday after work, Korea time"></textarea></label>
+<button class="quiet" id="none">None of these work</button>
+<div class="row"><button class="quiet" data-to="1">Back</button><button class="go" id="n2" disabled>Next, make it official</button></div>
+</section>
+
+<style>
+dl{margin:0;border-top:2px solid var(--line)}
+dl div{display:grid;grid-template-columns:64px 1fr;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+#stamp{cursor:pointer}
+#stamp em{font-style:normal;color:var(--red);font-weight:700}
+.seal{width:88px;height:88px;border:5px double var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font:400 29px/1 Jua,sans-serif;transform:rotate(-14deg)}
+.hit{animation:hit .38s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hit{0%{transform:rotate(8deg) scale(2.7);opacity:0}60%{transform:rotate(-16deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1)}}
+.done{display:grid;gap:14px}
+</style>
+<section id="s3" hidden>
+<h2 id="h3" tabindex="-1">Stamp it, boss</h2>
+<dl><div><dt>What</dt><dd id="dwhat"></dd></div><div><dt>When</dt><dd id="dwhen"></dd></div></dl>
+<label id="notew">Conditions from the boss (optional)<textarea id="note" rows="2" maxlength="160" placeholder="e.g. bring snacks"></textarea></label>
+<div class="sign"><div><b>따까리</b><span class="sig">Sterling</span></div><button id="stamp" aria-label="Stamp to approve"><b>Boss</b><span id="sealbox"><em>Tap to stamp</em></span></button></div>
+<div class="done" id="done" hidden>
+<p>Approved. Now send it back to me so I can file the paperwork.</p>
+<label>Your reply<textarea id="reply" rows="5" readonly></textarea></label>
+<button class="go" id="copy">Copy reply</button>
+</div>
+<button class="quiet" id="b3" data-to="2">Back</button>
+</section>
+
+<section id="s4" hidden>
+<h2 tabindex="-1">Request denied</h2>
+<p>Understood, boss. No hard feelings. The 따까리 will try again another week.</p>
+<label>Your reply<textarea id="reply2" rows="2" readonly>Request denied. Boss is busy. Try again another week.</textarea></label>
+<button class="go" id="copy2">Copy reply</button>
+<button class="quiet" data-to="0">I changed my mind</button>
+</section>
+</div>
+</main>
+<script>
+{
+// ===== EDIT THESE FOR EACH NEW INVITE =====
+// All dates are Korea dates. A Korea morning is the evening before in New York.
+const FIRST="2026-12-26"; // first date offered
+const LAST="2026-12-31";  // last date offered (its morning is Dec 30 evening in New York)
+// Blocks Sterling can't do: date + "am" (9 to noon in Korea) or "pm" (9 to 11 at night in Korea),
+// or a single Korea hour, such as "2026-12-30@9"
+const BUSY=new Set(["2026-12-27am","2026-12-30@9","2026-12-30@10","2026-12-31pm"]);
+const ACTS=[
+["Movie night","You pick. I don't get a vote."],
+["Dinner on video","Show me what I'm missing."],
+["Coffee and a call","Bring gossip."],
+["Korean class","Be nice to your worst student."],
+["Book club for two","You read ahead, I catch up."],
+["Boss's choice","I just follow orders."]];
+const GENRES=["Free Willy, as discussed","Horror","Zombies, specifically","Comedy","Animated","Korean movie","Thriller","Surprise me"];
+// ===== END OF SETTINGS =====
+const $=i=>document.getElementById(i);
+const H=36e5,KST=9*H;
+let st={step:0,act:null,genre:null,own:"",day:null,slot:null,free:false,ownt:"",note:"",stamped:false,no:0};
+const p2=n=>String(n).padStart(2,"0");
+const fmt=(t,tz,o)=>new Intl.DateTimeFormat("en-US",{timeZone:tz,...o}).format(t);
+const full={weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"};
+const hm={hour:"numeric",minute:"2-digit"},wd={weekday:"short"};
+function slots(day){
+  const base=Date.parse(day+"T00:00:00Z")-KST,out=[];
+  if(!BUSY.has(day+"am"))for(const h of [9,10,11,12])if(!BUSY.has(day+"@"+h))out.push(base+h*H);
+  if(!BUSY.has(day+"pm"))for(const h of [21,22,23])if(!BUSY.has(day+"@"+h))out.push(base+h*H);
+  return out.filter(t=>t>Date.now()+H);
+}
+function dayList(){
+  const r=[],today=new Date(Date.now()+KST).toISOString().slice(0,10); // Korea's date
+  for(let t=Date.parse(FIRST);t<=Date.parse(LAST);t+=24*H){const d=new Date(t).toISOString().slice(0,10);if(d>today&&slots(d).length)r.push(d)}
+  return r;
+}
+const what=()=>st.act===5?st.own.trim():st.act===0?(st.genre===null?"":"Movie night: "+GENRES[st.genre]):ACTS[st.act]?.[0]||"";
+const when=()=>st.free?st.ownt.trim():st.slot?fmt(st.slot,"Asia/Seoul",full)+" in Korea\n"+fmt(st.slot,"America/New_York",full)+" for Sterling":"";
+function reply(){return "승인 (approved)\nWhat: "+what()+"\nWhen: "+when().replace("\n"," / ")+(st.note.trim()?"\nBoss's conditions: "+st.note.trim():"")}
+function draw(){
+  document.body.dataset.look=["cat","dino","zombie","orca","cat"][st.step];
+  for(let i=0;i<5;i++)$("s"+i).hidden=st.step!==i;
+  $("no").textContent=["Reject","Reject? The 따까리 worked hard on this","The cat is disappointed. Reject anyway"][st.no];
+  $("acts").innerHTML=ACTS.map((a,i)=>`<button data-act="${i}" aria-pressed="${st.act===i}"><strong>${a[0]}</strong><span>${a[1]}</span></button>`).join("");
+  $("ownwrap").hidden=st.act!==5;$("gwrap").hidden=st.act!==0;
+  $("genres").innerHTML=GENRES.map((g,i)=>`<button data-genre="${i}" aria-pressed="${st.genre===i}">${g}</button>`).join("");
+  const ds=dayList();if(!ds.length){st.free=true;st.slot=null}
+  $("none").hidden=$("days").hidden=!ds.length;
+  if(!ds.includes(st.day)){st.day=ds[0];st.slot=null}
+  const sx=$("days").scrollLeft;
+  $("days").innerHTML=ds.map(d=>{const t=Date.parse(d+"T00:00:00Z");return `<button data-day="${d}" aria-pressed="${!st.free&&st.day===d}"><span>${fmt(t,"UTC",{weekday:"short"})}</span><strong>${+d.slice(8)}</strong><span>${fmt(t,"UTC",{month:"short"})}</span></button>`}).join("");
+  $("days").scrollLeft=sx;
+  $("times").hidden=st.free;$("twrap").hidden=!st.free;
+  $("none").textContent=st.free?"Show the times again":"None of these work";
+  $("times").innerHTML=!st.day?"":slots(st.day).map(t=>`<button data-slot="${t}" aria-pressed="${st.slot===t}"><strong>${fmt(t,"Asia/Seoul",hm)}</strong><span>${fmt(t,"America/New_York",{...wd,...hm})} for me</span></button>`).join("");
+  $("dwhat").textContent=what();$("dwhen").textContent=when();
+  $("h3").textContent=st.stamped?"It's official":"Stamp it, boss";
+  $("done").hidden=!st.stamped;$("notew").hidden=st.stamped;$("b3").textContent=st.stamped?"Change something":"Back";
+  $("stamp").disabled=st.stamped;
+  if(st.stamped){if(!document.querySelector(".seal"))$("sealbox").innerHTML='<span class="seal">승인</span>';$("reply").value=reply()}
+  else $("sealbox").innerHTML="<em>Tap to stamp</em>";
+  ready();
+}
+function ready(){$("n1").disabled=!what();$("n2").disabled=!when()}
+function go(n){st.step=n;draw();$("s"+n).querySelector("h1,h2").focus({preventScroll:true});scrollTo(0,0)}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.to){st.stamped=false;st.no=0;go(+d.to)}
+  else if(d.act){st.act=+d.act;draw();if(st.act===5)$("own").focus();else document.querySelector(`[data-act="${d.act}"]`).focus()}
+  else if(d.genre){st.genre=+d.genre;draw();document.querySelector(`[data-genre="${d.genre}"]`).focus()}
+  else if(d.day){st.free=false;st.day=d.day;st.slot=null;draw();document.querySelector(`[data-day="${d.day}"]`).focus({preventScroll:true})}
+  else if(d.slot){st.slot=+d.slot;draw();document.querySelector(`[data-slot="${d.slot}"]`)?.focus()}
+});
+$("open").onclick=()=>go(1);$("n1").onclick=()=>go(2);$("n2").onclick=()=>go(3);
+$("no").onclick=()=>{if(st.no<2){st.no++;draw()}else go(4)};
+$("none").onclick=()=>{st.free=!st.free;draw();if(st.free)$("ownt").focus()};
+for(const i of ["own","ownt","note"])$(i).oninput=e=>{st[i]=e.target.value;ready()};
+$("stamp").onclick=()=>{st.stamped=true;draw();document.querySelector(".seal").classList.add("hit");$("done").scrollIntoView({block:"nearest"})};
+async function copy(btn,box){
+  const say=t=>{btn.textContent=t};
+  try{await navigator.clipboard.writeText(box.value);say("Copied. Paste it in our chat")}
+  catch{box.focus();box.select();let ok=false;try{ok=document.execCommand("copy")}catch{}say(ok?"Copied. Paste it in our chat":"Text selected. Copy it, then paste it in our chat")}
+  setTimeout(()=>say("Copy reply"),4000);
+}
+$("copy").onclick=e=>copy(e.currentTarget,$("reply"));$("copy2").onclick=e=>copy(e.currentTarget,$("reply2"));
+const start=d=>{if(d&&d.st)st={...st,...d.st};for(const i of ["own","ownt","note"])$(i).value=st[i];draw()};
+start();
+}
+</script>
+</body>
+</html>
